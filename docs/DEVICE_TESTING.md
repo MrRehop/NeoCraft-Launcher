@@ -112,6 +112,14 @@ The current UI supplies NeoMod API version `1.0.0`. If the installed game identi
 
 The reviewed game-build allow-list remains intentionally empty. The archived APK file was independently hashed and parsed: SHA-256 6a50dea2136f8620a6d72a00f9b117f87dc1dd3f4839b8363c520d8e79d8a916; manifest package com.mojang.minecraftpe, versionName 1.26.13.1, versionCode 972601301; signer certificate fingerprint from APK v2/v3 block b369922ee3e720f359b9eec13af554dc87a0ec09f3ac49e7e123bc94fb985890. The Stage10 device-evidence archive also contains a user-provided NeoCraft diagnostic report dated 2026-11-15 that records PackageManager versionCode 972601301 and the same signer/base.apk digests. It has not been freshly re-collected in this run. The separately mentioned number 792601301 does not match the manifest or that prior report and remains unverified. No NeoMod runtime probe has passed.
 
+## Static review of Minecraft PE Patched 1.26.13.1
+
+The archived APK was independently hashed and its DEX files were statically inspected on 2026-11-29. The full call-path findings and limits are recorded in [MINECRAFT_BUILD_1_26_13_1.md](MINECRAFT_BUILD_1_26_13_1.md).
+
+The confirmed `Patches.patch(Context)` call edits files under Minecraft's own private data directory. NeoCraft's separate app context does not grant access to that directory. Do not attempt to copy the same file-writing logic into the launcher and assume it can change Minecraft's private files.
+
+The reviewed-build allow-list remains empty. Static DEX findings do not establish mod loading, NeoMod compatibility, or LAN support. No native hook or runtime probe has been approved.
+
 ## Privacy and safety
 
 Do not share passwords, GitHub tokens, signing keystores, or private keys. Do not install untrusted NCP packages. NCP validation is not publisher authentication and does not establish that a package is safe or compatible.
