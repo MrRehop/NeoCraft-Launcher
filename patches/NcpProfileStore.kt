@@ -16,6 +16,18 @@ import java.util.Base64
 import java.util.UUID
 
 /**
+ * Publishes a fully written staging file under a new name without replacing an existing entry.
+ *
+ * The staged file and destination are kept in the same profile directory. Files.createLink()
+ * creates the destination directory entry only if that name is still unused.
+ */
+internal object NcpProfileStoreFileCommit {
+    fun publishNew(destination: Path, staged: Path) {
+        Files.createLink(destination, staged)
+    }
+}
+
+/**
  * Atomic metadata-only persistence for NeoMod profiles.
  *
  * A profile is validated against a previously resolved installed-package plan
@@ -86,7 +98,7 @@ class NcpProfileStore(storageDirectory: File) {
             if (replaceExisting) {
                 Files.move(temp, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             } else {
-                Files.move(temp, destination, StandardCopyOption.ATOMIC_MOVE)
+                NcpProfileStoreFileCommit.publishNew(destination, temp)
             }
             committed = true
             return snapshot
@@ -99,7 +111,12 @@ class NcpProfileStore(storageDirectory: File) {
         } catch (error: IOException) {
             throw NcpValidationException("NCP_PROFILE_STORE_IO", "profile save failed: " + (error.message ?: "I/O error"))
         } finally {
-            if (!committed) Files.deleteIfExists(temp)
+            try {
+                Files.deleteIfExists(temp)
+            } catch (_: IOException) {
+                // A successful create() may leave only the hidden staging hard link behind.
+                // The published profile remains valid; cleanup is best-effort.
+            }
         }
     }
 
