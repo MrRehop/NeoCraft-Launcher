@@ -69,7 +69,26 @@ However:
 
 Therefore the presence of this signature-metadata override code is confirmed, but its execution in this build is not. It must not be treated as an active compatibility feature or copied into NeoCraft. NeoCraft must verify the installed game's real signing identity rather than spoof package-signature metadata.
 
-## 6. Conclusions for NeoCraft
+## 6. Native library inspection (ARM64)
+
+The archived `lib/arm64-v8a/libminecraftpe.so` was extracted read-only and inspected as an ELF file:
+
+- Size: 323,504,416 bytes
+- Format: ELF64, little-endian, AArch64 shared object
+- File status: stripped
+- SHA-256: `b0e046aabd0b813f51693b0be5d4d0bec448bd21cec6fc3cd8918435c455478b`
+
+Its dynamic dependencies include `libPlayFabMultiplayer.so`, `libHttpClient.Android.so`, `libfmod.so`, `libmaesdk.so`, Android system libraries, and the C/C++ runtime.
+
+The undefined dynamic-symbol table includes standard networking imports such as `socket`, `bind`, `connect`, `listen`, `accept`, `sendto`, `recvfrom`, `recvmsg`, `setsockopt`, `getsockopt`, `getaddrinfo`, `gethostbyname`, `poll`, and `select`. It also references PlayFab multiplayer functions including `PFMultiplayerConnectToLobby`, `PFMultiplayerStartListeningForLobbyInvites`, and `PFLobbySendInvite`.
+
+This proves that the native library is linked against socket/network and online multiplayer APIs. It does **not** identify which call paths are used for local discovery, prove that broadcast/multicast LAN discovery is enabled, or establish offline hosting. A symbol import is not a runtime feature test.
+
+The filtered dynamic-symbol listing did not reveal a clearly named `JNI_OnLoad` or `Java_*` entry in this library. Because the library is stripped and JNI registration may be indirect or located in another library, this observation must not be treated as proof that no JNI interface exists.
+
+No native offsets or hook points are proposed. The stripped binary and its large C++ implementation require a separately justified, build-specific analysis before any adapter can be considered.
+
+## 7. Conclusions for NeoCraft
 
 Confirmed:
 - the exact archived APK matches the supplied base APK digest;
@@ -86,7 +105,7 @@ Not established:
 
 The reviewed-build allow-list must remain unchanged. Do not add hard-coded native offsets or mark this build supported based on DEX inspection alone.
 
-## 7. Remaining review work
+## 8. Remaining review work
 
 1. Obtain a second, independent disassembly of `Patches.patch` to validate the complete file transformation and failure behavior.
 2. Review native-library exports/imports and build identity without modifying the APK.
