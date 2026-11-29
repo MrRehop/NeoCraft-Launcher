@@ -94,7 +94,7 @@ This patch obtains its file paths from Minecraft's own `Context`. NeoCraft is a 
 
 A separate `KillerApplication` class contains signature-metadata override logic, but the supplied manifest diagnostic identifies the default Android Application class and no direct DEX callsite to that class was found. Its execution is not established; NeoCraft must not copy signature-spoofing behavior.
 
-The two configured server entries are not LAN discovery or offline hosting. A game build is not supported until its identity has been reviewed and a harmless runtime probe has passed on that exact build. Package discovery or successful launcher-side validation is not proof of in-game loading.
+The two configured server entries are not LAN discovery or offline hosting. The ARM64 `libminecraftpe.so` imports POSIX socket APIs and PlayFab lobby functions, confirming that networking code is linked into the engine, but symbol imports do not prove local discovery, hosting, or an offline path. No native hook or stable NeoMod extension interface has been identified. A game build is not supported until its identity has been reviewed and a harmless runtime probe has passed on that exact build. Package discovery or successful launcher-side validation is not proof of in-game loading.
 
 ## 8. Security requirements
 
