@@ -1,6 +1,7 @@
 package org.neocraft.neomod.core
 
 import java.io.File
+import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -90,6 +91,29 @@ fun main() {
                 store.save(replacement, plan)
                 check(store.load("survival", plan) == replacement)
                 check(store.listProfiles().single().displayName == "Survival Updated")
+            } finally {
+                root.deleteRecursively()
+            }
+        },
+        "no-replace publication preserves an existing destination" to {
+            val root = Files.createTempDirectory("ncp-profile-no-replace-").toFile()
+            val staged = root.toPath().resolve(".tmp-profile")
+            val destination = root.toPath().resolve("survival.ncp-profile")
+            try {
+                Files.writeString(staged, "staged profile")
+                Files.writeString(destination, "existing profile")
+                val error = runCatching {
+                    NcpProfileStoreFileCommit.publishNew(destination, staged)
+                }.exceptionOrNull()
+                check(error is FileAlreadyExistsException) {
+                    "publishing a new profile must fail when the destination already exists"
+                }
+                check(Files.readString(destination) == "existing profile") {
+                    "existing profile contents must remain unchanged"
+                }
+                check(Files.readString(staged) == "staged profile") {
+                    "staged profile must remain available after a rejected publication"
+                }
             } finally {
                 root.deleteRecursively()
             }
