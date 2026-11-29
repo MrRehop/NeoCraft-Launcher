@@ -85,7 +85,6 @@ class NcpProfileStore(storageDirectory: File) {
         }
 
         val temp = root.resolve(".tmp-" + UUID.randomUUID())
-        var committed = false
         try {
             val bytes = encode(snapshot).toByteArray(StandardCharsets.UTF_8)
             if (bytes.size > MAX_PROFILE_BYTES) {
@@ -100,7 +99,6 @@ class NcpProfileStore(storageDirectory: File) {
             } else {
                 NcpProfileStoreFileCommit.publishNew(destination, temp)
             }
-            committed = true
             return snapshot
         } catch (error: NcpValidationException) {
             throw error
@@ -108,6 +106,8 @@ class NcpProfileStore(storageDirectory: File) {
             fail("NCP_PROFILE_ALREADY_EXISTS", "profile ID is already in use")
         } catch (_: AtomicMoveNotSupportedException) {
             fail("NCP_PROFILE_STORE_IO", "filesystem does not support atomic profile replacement")
+        } catch (_: UnsupportedOperationException) {
+            fail("NCP_PROFILE_STORE_IO", "filesystem does not support no-replace profile creation")
         } catch (error: IOException) {
             throw NcpValidationException("NCP_PROFILE_STORE_IO", "profile save failed: " + (error.message ?: "I/O error"))
         } finally {
