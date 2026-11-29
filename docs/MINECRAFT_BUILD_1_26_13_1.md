@@ -1,75 +1,96 @@
-# Minecraft PE Patched 1.26.13.1 — static build review
+# Minecraft PE Patched 1.26.13.1 — build and patch review
 
-Status: IDENTIFIED CANDIDATE; NOT REVIEWED FOR NEOMOD RUNTIME COMPATIBILITY
+Status: STATIC DEX CALL PATH PARTLY REVIEWED; NEOMOD RUNTIME COMPATIBILITY NOT CONFIRMED
 
-This record captures the user-provided NeoCraft diagnostic report. It is evidence about the APK structure and identifiers, not proof that NeoMod can load content into this game build.
+This review is based on the user-provided diagnostic report and the archived APK file available to the project. It is static analysis only. It does not establish runtime compatibility or authorize the build in the reviewed-build allow-list.
 
-## 1. Build identity from the diagnostic report
+## 1. Exact build identity
 
 - Android package: `com.mojang.minecraftpe`
 - Version name: `1.26.13.1`
 - Version code: `972601301`
 - Signer certificate SHA-256: `b369922ee3e720f359b9eec13af554dc87a0ec09f3ac49e7e123bc94fb985890`
-- `base.apk` SHA-256: `6a50dea2136f8620a6d72a00f9b117f87dc1dd3f4839b8363c520d8e79d8a916`
+- APK / `base.apk` SHA-256: `6a50dea2136f8620a6d72a00f9b117f87dc1dd3f4839b8363c520d8e79d8a916`
 
-The report says that no reviewed build record matches the package name and version code. The reviewed-build allow-list must therefore remain unchanged until the review and runtime-probe requirements are met.
+The archived APK file was independently hashed during this review; its SHA-256 exactly matches the diagnostic report's `base.apk` digest. The APK is 452,964,617 bytes.
 
-## 2. Reported APK structure
+The extracted `classes5.dex` is 40,060 bytes with SHA-256:
 
-The report lists five DEX files: `classes.dex` through `classes5.dex`.
+`9f9ea5a440ab66f2b60f12509679b1780c017f3921ea25a7691a46d19741b9ec`
 
-Reported native libraries include both `arm64-v8a` and `armeabi-v7a` variants of `libminecraftpe.so`, plus supporting libraries such as `libPlayFabMultiplayer.so`, `libHttpClient.Android.so`, and `libfmod.so`.
+## 2. Confirmed patch call site
 
-The Android manifest report lists `com.mojang.minecraftpe.MainActivity` as an activity and the package's `ImportService` as a service. It also lists Wi-Fi/network permissions including `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, `ACCESS_NETWORK_STATE`, and `INTERNET`. These permissions are only declared capabilities; they do not prove that LAN discovery or multiplayer works.
+The DEX files were scanned for references to `com.modscraft.mcpepatch.Patches`.
 
-## 3. Patch-related DEX observations
+A direct call was found in `classes2.dex`:
 
-The diagnostic report attributes 83 classes to `classes5.dex`, including:
-- 81 classes in package `amogus`;
-- `com.modscraft.mcpepatch.KillerApplication`;
-- `com.modscraft.mcpepatch.Patches`.
+- Caller: `com.mojang.minecraftpe.MainActivity.onCreate(Bundle)`
+- Callee: `com.modscraft.mcpepatch.Patches.patch(Context)`
+- DEX code-unit offset in the caller: 141
+- Instruction: `invoke-static`
+- The call appears after `MainActivity.setVolumeControlStream(...)` and before `org.fmod.FMOD.init(Context)`.
 
-It reports methods on `KillerApplication` including `<clinit>` and `<init>`, and methods on `Patches` including `<clinit>` and `patch`.
+The target class and method are defined in `classes5.dex`. This confirms that the patch method is wired into the Minecraft activity's startup path in this APK; it is not merely an unreferenced class name.
 
-The report also states that the manifest's Application class is the Android default (`android.app.Application`). This means the class name `KillerApplication` alone is not evidence that Android instantiates it as the app's Application class.
+## 3. What Patches.patch does
 
-The report does **not** provide a call graph, complete disassembly, string/reference analysis, or runtime trace proving when or whether `Patches.patch()` is invoked. It also does not prove that this Java patch code modifies or hooks `libminecraftpe.so`. Those questions remain open.
+The method's DEX constants and call references show file-oriented configuration work:
 
-## 4. What can and cannot be concluded
+- It derives a directory from the supplied Minecraft `Context.getFilesDir()` and its parent.
+- It references `games/com.mojang/minecraftpe/external_servers.txt`.
+- It also references `games/com.mojang/minecraftpe/options.txt`.
+- It reads and rewrites these files using Java file streams and text readers/writers.
+- Its static initializer builds two external-server records:
+  - `ModsCraft`, host `craft.pe`, port `19132`, version text `1.1-1.21`;
+  - `GamePE`, host `gamepe.me`, port `19132`, version text `1.1-1.21`.
+- The options-file logic includes the key `has_dismissed_new_player_flow` with value `1`.
 
-Supported by the supplied report:
-- the APK identifies as package `com.mojang.minecraftpe`, version `1.26.13.1`, version code `972601301`;
-- the report records the signer and base APK digests above;
-- the report lists patch-related Java classes in `classes5.dex`;
-- the report lists native Minecraft libraries for ARM64 and ARMv7;
-- the report lists Wi-Fi and network permissions.
+The reviewed method is ordinary DEX Java bytecode and its observed operations are configuration-file parsing and writing. No NCP loader, NeoMod registry, mod script engine, or native-library hook was found in this method.
+
+The two server records are named external server entries. Their presence is not evidence of LAN discovery, local hosting, or offline multiplayer. The manifest's Wi-Fi/multicast permissions are declarations only.
+
+## 4. Important Android storage boundary
+
+The patch receives a `Context` from Minecraft's own `MainActivity`. Consequently, `getFilesDir()` resolves inside the Minecraft app's private data area.
+
+NeoCraft is a separate Android package. Its own `Context.getFilesDir()` points to NeoCraft's private data area, not Minecraft's. A launcher-side implementation must not assume it can directly write Minecraft's private `files/games/...` tree. Any future server-list integration needs a supported, explicitly permissioned bridge or user-mediated import path; copying the path string into NeoCraft would not grant access.
+
+This is a concrete reason to keep game-data access behind a separate adapter/capability interface rather than mixing it into the generic NCP package store.
+
+## 5. Separate signature-metadata code: activation not established
+
+`classes5.dex` also defines `com.modscraft.mcpepatch.KillerApplication`, whose superclass is `android.app.Application`. Its static initializer contains reflection-based code involving Android package metadata, a Base64-encoded certificate, `PackageInfo.CREATOR`, and package-manager/parcel creator caches. A helper wraps a `Parcelable.Creator<PackageInfo>` and contains logic to substitute signature metadata for a matching package name. Other helper code references hidden-API access mechanisms.
+
+However:
+
+- the supplied manifest diagnostic reports the app's Application class as the Android default `android.app.Application`, not `KillerApplication`;
+- a scan of all five DEX files found no direct invocation of `KillerApplication` methods;
+- helper references include the alternate descriptor `com.vologhat.mcpepatch.KillerApplication`, while the class definition found is under `com.modscraft.mcpepatch`.
+
+Therefore the presence of this signature-metadata override code is confirmed, but its execution in this build is not. It must not be treated as an active compatibility feature or copied into NeoCraft. NeoCraft must verify the installed game's real signing identity rather than spoof package-signature metadata.
+
+## 6. Conclusions for NeoCraft
+
+Confirmed:
+- the exact archived APK matches the supplied base APK digest;
+- `MainActivity.onCreate` directly calls `Patches.patch(Context)`;
+- that method manipulates Minecraft's external server list and options files;
+- the patch code reviewed here does not expose a NeoMod/NCP runtime interface.
 
 Not established:
-- the APK's full patch execution path;
-- whether `Patches.patch()` is invoked, and from which caller;
-- whether the patch uses reflection, JNI, native symbol lookup, or binary modification;
-- whether any stable NeoMod extension interface exists;
-- whether NCP packages can safely map to game content;
-- whether offline/LAN multiplayer works with NeoCraft or NeoMod;
-- runtime compatibility of this exact build.
+- a supported mechanism for loading arbitrary mods into Minecraft;
+- a safe native hook or stable ABI for `libminecraftpe.so`;
+- activation of the separate signature-metadata component;
+- NeoMod compatibility with this build;
+- LAN discovery, local hosting, or offline multiplayer through NeoCraft.
 
-No compatibility allow-list entry or runtime adapter support claim should be added on the basis of this report alone.
+The reviewed-build allow-list must remain unchanged. Do not add hard-coded native offsets or mark this build supported based on DEX inspection alone.
 
-## 5. Next static-analysis evidence needed
+## 7. Remaining review work
 
-To continue responsibly, inspect the actual DEX bytecode or a complete disassembly for:
-1. all call sites referencing `com.modscraft.mcpepatch.Patches.patch`;
-2. class initializers and application/activity lifecycle code that may trigger the patch;
-3. strings, reflection targets, method/field descriptors, and JNI declarations used by the patch;
-4. any references to `System.loadLibrary`, `Runtime.load`, native methods, or `libminecraftpe.so`;
-5. patch error handling and whether it changes files or process memory.
+1. Obtain a second, independent disassembly of `Patches.patch` to validate the complete file transformation and failure behavior.
+2. Review native-library exports/imports and build identity without modifying the APK.
+3. Design a harmless, read-only runtime probe only after a legitimate adapter interface is identified.
+4. Test any future adapter on the exact APK identity above and record device/OS details and repeatable results.
 
-A method body excerpt without its caller is insufficient to establish the execution path. Any native analysis must be read-only and performed on a legally obtained local copy; do not alter the user's installed game during this review.
-
-## 6. NeoCraft architecture consequence
-
-Keep the version-specific integration behind a separate adapter boundary:
-
-`Minecraft build identity -> reviewed adapter -> NeoMod runtime capability interface`
-
-The generic NCP parser, package store, dependency resolver, and profile store must remain independent of this build-specific investigation. Do not add hard-coded offsets, invoke undocumented patch methods, or activate packages until the adapter's capabilities and a harmless runtime probe have been independently verified.
+The generic NCP parser, package store, dependency resolver, and profile store remain independent of this version-specific investigation.
