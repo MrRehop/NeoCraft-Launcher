@@ -88,7 +88,13 @@ Those features require a compatible runtime integration that can register and ex
 
 The core package parser, dependency resolver, registry model, and profile manager must not contain hard-coded offsets or game-build-specific native hooks.
 
-A game build is not supported until its identity has been reviewed and a harmless runtime probe has passed on that exact build. Package discovery or successful launcher-side validation is not proof of in-game loading.
+Static review of the archived Minecraft PE Patched 1.26.13.1 APK found a direct `MainActivity.onCreate` call to `com.modscraft.mcpepatch.Patches.patch(Context)`. The reviewed method edits the game's private `external_servers.txt` and `options.txt` configuration files and contains two external server entries. It does not expose an NCP loader or NeoMod runtime interface. See [the build-specific review](MINECRAFT_BUILD_1_26_13_1.md).
+
+This patch obtains its file paths from Minecraft's own `Context`. NeoCraft is a separate Android package and must not assume its own app context can write Minecraft's private files. Any future file-based integration needs an explicit, supported access mechanism and must remain separate from the generic NCP store.
+
+A separate `KillerApplication` class contains signature-metadata override logic, but the supplied manifest diagnostic identifies the default Android Application class and no direct DEX callsite to that class was found. Its execution is not established; NeoCraft must not copy signature-spoofing behavior.
+
+The two configured server entries are not LAN discovery or offline hosting. A game build is not supported until its identity has been reviewed and a harmless runtime probe has passed on that exact build. Package discovery or successful launcher-side validation is not proof of in-game loading.
 
 ## 8. Security requirements
 
