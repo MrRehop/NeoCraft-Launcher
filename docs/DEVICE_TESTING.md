@@ -2,21 +2,21 @@
 
 ## Branch-head verification (checked 2026-11-30)
 
-PR #1 remains open and in Draft state. Current PR head is `521342d687f0264740652a1b5137e849c7aac875`. GitHub Actions run #255 completed successfully for this head on 2026-11-30. The job log confirms 167/167 self-test cases passed, Android `:app:assembleDebug` succeeded, and the debug APK artifact was uploaded. Physical-device verification on the Samsung SM-A225F remains pending.
+PR #1 remains open and in Draft state. Current PR head at the time of this code verification was `83fb6df73fb286c33298acd6558502a5f2ee41b8`. GitHub Actions run #259 completed successfully on 2026-11-30: 172/172 self-test cases passed, Android `:app:assembleDebug` succeeded, and the debug APK artifact was uploaded. Physical-device verification on the Samsung SM-A225F remains pending.
 
 ## Current PR-branch build
 
-- [GitHub Actions run #255](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46358379770) — success, commit `521342d687f0264740652a1b5137e849c7aac875`.
-- Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46358379770/artifacts/15349566194), ZIP size 960,621 bytes, artifact ID 15349566194.
-- Artifact ZIP SHA-256: `9bc2774b77dcab6f4236f8c7c9879139fa4c5deef0a35a38ed1dda97e49d9079`; expires 2027-02-28 05:15:38 UTC.
-- Extracted `app-debug.apk`: 967,596 bytes; SHA-256 `9b766abe837cd3b4b865e600803c3bf010ce71157472a42351e8f7a40a399e57`.
-- Test totals: 167/167. Base JVM suites 48/48; NCP manifest 14/14; version range 12/12; package reader 12/12; package store 10/10; dependency resolver 18/18; installed-package plan 7/7; profile snapshot/game-build matcher 13/13; profile store 18/18; profile composer 8/8; profile ID generator 7/7.
-- This build includes the profile-ID generator/interpolation fixes, `NcpProfileStore.create()`, the `Files.createLink()` no-replace publication path, and its regression test. It is CI compile-verified but has not been tested on the physical phone.
-- PR #1 is still a Draft and has not been merged into `main`.
+- [GitHub Actions run #259](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137) — success, commit `83fb6df73fb286c33298acd6558502a5f2ee41b8`.
+- Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137/artifacts/15390432567), ZIP size 961,197 bytes, artifact ID 15390432567.
+- Artifact ZIP SHA-256: `0880f663e65f751f0d598a34495c25ad4150812d7bf79028185e96791cc4075c`; expires 2027-02-28 14:49:11 UTC.
+- Extracted `app-debug.apk`: 968,188 bytes; SHA-256 `fd366c82eb372c3678327c7fa4e6d316dff804511f4bf72d3b17c0c0dc386bb4`.
+- Test totals: 172/172. Base JVM suites 48/48; NCP manifest 14/14; version range 12/12; package reader 12/12; package store 10/10; dependency resolver 18/18; installed-package plan 7/7; profile snapshot/game-build matcher 13/13; profile store 18/18; profile composer 8/8; profile ID generator 7/7; profile revalidator 5/5.
+- This build includes the new saved-profile revalidation API and its five tests, plus the profile-ID and non-overwriting profile-create changes. It is CI compile-verified but has not been tested on the physical phone.
+- PR #1 remains a Draft and has not been merged into `main`.
 
 ## Install on the Samsung Android device
 
-1. Open the verified run #255 link above. This APK includes the profile-ID fix and non-overwriting profile creation; physical-device testing is still required.
+1. Open the verified run #259 link above. This APK includes the saved-profile revalidation core and non-overwriting profile creation; physical-device testing is still required.
 2. In **Artifacts**, download `neocraft-debug-apk`.
 3. Extract `app-debug.apk` from the downloaded ZIP.
 4. Tap the APK and allow installation for the file manager/browser if Android requests it.
@@ -57,7 +57,7 @@ The picker stages the selected document in NeoCraft's private cache with a 128 M
 
 ## Profile snapshot, profile store, and composer tests (host CI only)
 
-The branch includes 13 profile snapshot/game-build matcher cases, 18 profile-store cases, and 8 profile-composer cases in source. Run #255 passed all 39 cases across these three suites (13 + 18 + 8), including the concurrent-create and no-replace publication regressions.
+The branch includes 13 profile snapshot/game-build matcher cases, 18 profile-store cases, 8 profile-composer cases, and 5 profile-revalidator cases. Run #259 passed all 44 cases across these four profile suites (13 + 18 + 8 + 5).
 
 Coverage in the current source includes:
 - snapshot validation: ID/name/game identity/fingerprint, required resolved dependencies, dependency-first ordering, and duplicate requests;
@@ -89,6 +89,20 @@ The profile-creation action, profile-ID generator/interpolation fixes, and non-o
 6. Confirm that profile creation only saves a `.ncp-profile` metadata file. It does not activate packages, execute package content, or modify Minecraft.
 
 The current UI supplies NeoMod API version `1.0.0`. If the installed game identity or base.apk digest cannot be read, creation must fail rather than saving an incomplete target identity. If a requested package version is no longer installed or a mandatory dependency cannot be resolved, creation must fail without saving a profile.
+
+## Saved-profile revalidation (core API; not wired to activation UI)
+
+The branch adds `NcpProfileRevalidator.revalidate(profileId, profileStore, packageStore, currentBuild)`. It:
+
+1. Reads the saved profile's structurally validated metadata.
+2. Re-reads the installed package store and verifies every installed payload against its recorded SHA-256.
+3. Rebuilds the dependency-first plan from the saved requested package ranges and NeoMod API version.
+4. Loads the saved profile against that exact plan and the current Minecraft package name, PackageManager versionCode, and APK SHA-256.
+
+Run #259 passed all five revalidator self-tests: exact-plan success, missing mandatory dependency rejection, changed selected-version rejection, modified payload rejection, and current-game version mismatch rejection.
+
+This is a point-in-time preflight only. It does not lock package files after returning, activate content, or prove Minecraft runtime compatibility. It is not yet exposed in the Android UI.
+
 
 ## Collect Minecraft diagnostics
 
