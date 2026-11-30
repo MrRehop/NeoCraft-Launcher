@@ -10,16 +10,14 @@ The current NCP implementation and Android picker are being developed in [Pull R
 
 ## Latest verified PR-branch build
 
-- GitHub Actions [run #255](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46358379770), commit `521342d687f0264740652a1b5137e849c7aac875`, completed successfully on 2026-11-30.
-- The workflow log confirms **167/167 self-test cases passed**. The four base JVM suites total 48/48 (NeoMod core 14, legacy package reader 14, package manager 11, game-build identity 9). NCP manifest 14/14; version range 12/12; package reader 12/12; package store 10/10; dependency resolver 18/18; installed-package plan 7/7; profile snapshot/game-build matcher 13/13; profile store 18/18; profile composer 8/8; profile ID generator 7/7.
-- Android `:app:assembleDebug` and artifact upload succeeded. Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46358379770/artifacts/15349566194) is a 960,621-byte workflow ZIP; SHA-256: `9bc2774b77dcab6f4236f8c7c9879139fa4c5deef0a35a38ed1dda97e49d9079`. It expires 2027-02-28 05:15:38 UTC.
-- The ZIP contains `app-debug.apk` (967,596 bytes), SHA-256 `9b766abe837cd3b4b865e600803c3bf010ce71157472a42351e8f7a40a399e57`. The APK was extracted from the downloaded workflow artifact and its hash was independently recomputed in the working container.
-- Run #255 includes the profile-ID generator/interpolation fixes, non-overwriting `NcpProfileStore.create()`, the `Files.createLink()` no-replace publication path, and the filesystem regression test. These changes are CI-verified and compile into the APK; physical-device testing remains pending.
-- A minimal [Hello World NCP sample](./examples/hello-world.ncp) is included for device testing.
-- The Android NCP screen provides read-only validation, explicit data-only installation into NeoCraft private storage, listing, and uninstall. Stored packages are not activated or loaded into Minecraft.
-- The Android profile browser lists structurally valid saved profiles, displays stored metadata, and supports confirmation-based deletion of only the selected `.ncp-profile` file.
-- The Android UI creates metadata-only profiles from integrity-checked installed NCP packages, resolves mandatory dependencies, rechecks Minecraft identity, and refuses duplicate profile IDs. It does not activate packages or modify Minecraft.
-- The current Debug APK is from the unmerged `feature/ncp-package-reader` branch. Physical-device verification is still pending.
+- GitHub Actions [run #259](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137), commit `83fb6df73fb286c33298acd6558502a5f2ee41b8`, completed successfully on 2026-11-30.
+- The workflow log confirms **172/172 self-test cases passed**. Base JVM suites 48/48; NCP manifest 14/14; version range 12/12; package reader 12/12; package store 10/10; dependency resolver 18/18; installed-package plan 7/7; profile snapshot/game-build matcher 13/13; profile store 18/18; profile composer 8/8; profile ID generator 7/7; profile revalidator 5/5.
+- Android `:app:assembleDebug` and artifact upload succeeded. Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137/artifacts/15390432567) is a 961,197-byte workflow ZIP; SHA-256: `0880f663e65f751f0d598a34495c25ad4150812d7bf79028185e96791cc4075c`. It expires 2027-02-28 14:49:11 UTC.
+- The ZIP contains `app-debug.apk` (968,188 bytes), SHA-256 `fd366c82eb372c3678327c7fa4e6d316dff804511f4bf72d3b17c0c0dc386bb4`. The APK was extracted from the downloaded workflow artifact, its digest was recomputed, and its DEX files contain `NcpProfileRevalidator`.
+- Run #259 includes saved-profile revalidation: it reads the saved metadata, rebuilds the dependency plan from the current integrity-checked package store, then checks the saved plan and exact current Minecraft package/versionCode/APK SHA-256. Five new revalidator tests passed. This is a point-in-time validation API, not an activation token.
+- Run #259 also includes the profile-ID generator/interpolation fixes, non-overwriting `NcpProfileStore.create()`, the `Files.createLink()` no-replace publication path, and its filesystem regression test.
+- The Android profile and NCP interfaces remain data-only. Stored packages are not activated or loaded into Minecraft.
+- The current Debug APK is from the unmerged `feature/ncp-package-reader` branch. Physical-device verification remains pending.
 
 ## Current implementation boundaries
 
@@ -28,14 +26,14 @@ The current NCP implementation and Android picker are being developed in [Pull R
 - Minecraft PE Patched 1.26.13.1 remains an unreviewed candidate. The archived APK SHA-256 matches the device diagnostic (`6a50dea2…d8a916`). Static DEX analysis confirmed that `MainActivity.onCreate` calls `Patches.patch(Context)`, which edits Minecraft's private `external_servers.txt` and `options.txt`; this is a server-list/options patch, not a NeoMod runtime. The ARM64 library is linked to PlayFab multiplayer APIs. Two static-review records conflict on whether `libminecraftpe.so` directly imports common POSIX socket functions; that socket-symbol result remains unresolved. Neither symbol presence nor absence proves LAN discovery or offline hosting. A separate signature-metadata override component is present, but its execution is not established. See [the build and patch review](./docs/MINECRAFT_BUILD_1_26_13_1.md). No runtime compatibility probe has passed.
 - NCP v1 manifest decoding, read-only ZIP validation, ZIP metadata checks, and a transactional data-only package store are implemented on the PR branch and pass the listed CI tests.
 - The Android NCP screen provides read-only validation, explicit data-only installation into NeoCraft private storage, listing, and uninstall. Stored packages are not activated or loaded into Minecraft.
-- Run #208 historically passed 16 profile-store cases; the current 18-case Profile Store suite, including the concurrent-create and no-replace filesystem regressions, passed in run #255.
+- The 18-case Profile Store suite, 13 snapshot/matcher cases, and five new profile-revalidation cases passed in run #259. Profile revalidation remains a core API and is not yet wired to an activation UI.
 - The legacy `.nmod` reader is separate from NCP and must not be treated as an NCP reader.
 - Offline/LAN multiplayer remains planned, not implemented.
 
 No in-game mod injection, native patching, or Minecraft modification is claimed.
 
 
-- The latest verified APK is run #255 (commit `521342d687f0264740652a1b5137e849c7aac875`). It includes the profile-ID generator, non-overwriting profile creation, and no-replace file publication. Profile editing and activation remain unimplemented; physical-device verification is pending.
+- The latest verified APK is run #259 (commit `83fb6df73fb286c33298acd6558502a5f2ee41b8`). It includes the new saved-profile revalidation core API and five tests. Physical-device verification is pending; profile editing and activation remain unimplemented.
 
 
 ### Multiplayer research update (2026-11-30)
