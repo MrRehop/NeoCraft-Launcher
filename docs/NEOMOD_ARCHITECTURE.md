@@ -174,3 +174,12 @@ The Library artifact com.mojang.minecraftpe-972601301.apk (452,964,617 bytes) wa
 - This is static evidence for the archived file only. A prior user-provided on-device PackageManager diagnostic matches this file, but the installed identity has not been freshly re-collected during this run. The APK signature was not cryptographically re-verified in this analysis, and no NeoMod runtime compatibility probe has passed.
 
 Keep this build out of ReviewedGameBuilds until the installed device identity and a harmless version-specific runtime probe are both verified.
+
+
+## 13. Native multiplayer linkage and LAN separation (2026-11-30)
+
+Read-only ELF inspection of the archived ARM64 APK libraries confirmed that `libminecraftpe.so` imports PlayFab multiplayer APIs from `libPlayFabMultiplayer.so`, including initialization, lobby creation/joining, lobby discovery, invitations, and lobby state processing. The PlayFab library contains cloud lobby REST/WebSocket/PubSub implementation strings. This supports classifying PlayFab as a cloud lobby/matchmaking subsystem; it does not establish local LAN discovery.
+
+The same dynamic-symbol inspection did not find direct undefined imports for common POSIX socket entry points in `libminecraftpe.so`. Because the library is a large stripped native binary and networking may be statically linked or delegated, this is not evidence that LAN/UDP is absent.
+
+Architecture decision: keep cloud lobbies, local discovery, and game transport/hosting as separate services. Android NSD/mDNS may be evaluated as a discovery mechanism, but must not be treated as a Bedrock-compatible session transport without packet/protocol and device validation. No game-specific hooks or network protocol assumptions are approved by this evidence.
