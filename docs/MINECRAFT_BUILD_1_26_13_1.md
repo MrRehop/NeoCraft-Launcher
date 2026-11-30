@@ -113,3 +113,27 @@ The reviewed-build allow-list must remain unchanged. Do not add hard-coded nativ
 4. Test any future adapter on the exact APK identity above and record device/OS details and repeatable results.
 
 The generic NCP parser, package store, dependency resolver, and profile store remain independent of this version-specific investigation.
+
+
+## 9. Native multiplayer-library linkage review (2026-11-30)
+
+A read-only ELF inspection was performed on the archived ARM64 libraries extracted from the exact APK identified above:
+- `lib/arm64-v8a/libPlayFabMultiplayer.so` (3,881,072 bytes; ELF64 AArch64 shared object).
+- `lib/arm64-v8a/libminecraftpe.so` (323,504,416 bytes; ELF64 AArch64 shared object).
+
+The dynamic symbol table of `libminecraftpe.so` contains undefined imports resolved from the PlayFab multiplayer library, including `PFMultiplayerInitialize`, `PFMultiplayerCreateAndJoinLobby`, `PFMultiplayerJoinLobby`, `PFMultiplayerConnectToLobby`, `PFMultiplayerFindLobbies`, `PFLobbySendInvite`, and lobby state-change functions. This confirms a direct native-library linkage between the Minecraft engine and the PlayFab multiplayer API; it is stronger evidence than merely finding symbol names in a binary's strings.
+
+The PlayFab library exports lobby, matchmaking, invite-listener, and connection-management APIs. Its strings include cloud lobby endpoints such as `/Lobby/GetLobby` and `/Lobby/UpdateLobby`, PubSub/WebSocket connection handling, and matchmaking/server endpoint diagnostics. This is evidence of a cloud lobby/matchmaking subsystem, not evidence of local LAN discovery.
+
+The dynamic undefined-symbol table of `libminecraftpe.so` did not expose direct imports named `socket`, `bind`, `sendto`, `recvfrom`, `getaddrinfo`, or `getifaddrs` in this inspection. This negative result is limited to its dynamic imports: networking may be statically linked, wrapped by another library, or implemented behind internal symbols. It must not be interpreted as proof that the game lacks UDP or LAN support.
+
+### LAN architecture decision
+
+NeoCraft must keep these concerns separate:
+1. Cloud lobby / account / invitation integration (PlayFab-facing game functionality).
+2. Local network discovery (candidate Android NSD/mDNS or a documented Bedrock-compatible discovery protocol; not yet selected as a working implementation).
+3. Game transport and world hosting (must be established by runtime/device evidence; not inferred from discovery or socket symbols).
+
+Do not emulate PlayFab lobby APIs as a substitute for LAN, and do not claim that Android NSD discovery alone creates a compatible Bedrock multiplayer session. Before implementation, establish the exact discovery packet/protocol, host lifecycle, transport requirements, and how the installed game accepts a local session. No ports, packet formats, native hooks, or protocol compatibility are asserted by this static review.
+
+No code, APK, or in-game behavior was changed by this analysis.
