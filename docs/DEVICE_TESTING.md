@@ -1,36 +1,22 @@
 # Android device testing
 
-## Branch-head verification (checked 2026-11-28)
+## Branch-head verification (checked 2026-11-30)
 
-PR #1 remains open and in Draft state. The Android profile-creation flow from commit `ad52e836b199facb29b72cdd085b3c44826f1dc3` is included in successful CI run #222. The latest verified branch-head build before the 2026-11-28 profile-ID fix is run #225, commit `5a302e2da29441ca02845c514857f998d61b7c40`; its self-test step, Android `:app:assembleDebug`, and artifact upload all succeeded. Artifact `neocraft-debug-apk` is available from run #225 (ZIP size 959,672 bytes; artifact ID 15204578544). Physical-device verification of profile creation is still pending.
-
-The 2026-11-28 change set extracts profile-ID generation into `NcpProfileIdGenerator`, fixes escaped Kotlin string interpolation in the profile-creation UI, and adds seven profile-ID self-tests to CI. Run #229 for commit `5ecb534b8df7b14824cd7dda86d97226055eb13c` is in progress; its result is not yet confirmed. Do not treat run #225's APK as containing these latest fixes. Profile editing, runtime activation, and Minecraft runtime compatibility remain unimplemented.
+PR #1 remains open and in Draft state. Current PR head is `521342d687f0264740652a1b5137e849c7aac875`. GitHub Actions run #255 completed successfully for this head on 2026-11-30. The job log confirms 167/167 self-test cases passed, Android `:app:assembleDebug` succeeded, and the debug APK artifact was uploaded. Physical-device verification on the Samsung SM-A225F remains pending.
 
 ## Current PR-branch build
 
-The latest independently verified PR-branch Android debug build before the 2026-11-28 profile-ID fix is GitHub Actions [run #225](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46014744132), completed on 2026-11-27 from commit `5a302e2da29441ca02845c514857f998d61b7c40`.
-
-Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46014744132/artifacts/15204578544), 959,672 bytes (artifact ZIP). GitHub reports expiry on 2027-02-25. A SHA-256 for this artifact ZIP was not recorded in the workflow metadata.
-
-This Debug build is from the unmerged `feature/ncp-package-reader` branch. The run's job steps confirm that the NeoMod self-test task, Android `:app:assembleDebug`, and artifact upload succeeded. It includes the Android profile-creation UI, but it predates the profile-ID generator/interpolation fixes committed on 2026-11-28.
-- NeoMod core: 14/14
-- legacy package reader: 14/14
-- package manager: 11/11
-- game-build identity: 9/9
-- NCP manifest: 14/14
-- NCP version range: 12/12
-- NCP package reader: 12/12
-- NCP package store: 10/10
-- NCP dependency resolver: 18/18
-- NCP installed-package plan: 7/7
-- NCP profile snapshot/game-build matcher: 13/13
-- NCP profile store: 16/16
-
-Run #208 includes the profile-root symlink regression test, exact game-build matcher, and four integration tests for `load(profileId, plan, currentBuild)`.
+- [GitHub Actions run #255](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46358379770) — success, commit `521342d687f0264740652a1b5137e849c7aac875`.
+- Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46358379770/artifacts/15349566194), ZIP size 960,621 bytes, artifact ID 15349566194.
+- Artifact ZIP SHA-256: `9bc2774b77dcab6f4236f8c7c9879139fa4c5deef0a35a38ed1dda97e49d9079`; expires 2027-02-28 05:15:38 UTC.
+- Extracted `app-debug.apk`: 967,596 bytes; SHA-256 `9b766abe837cd3b4b865e600803c3bf010ce71157472a42351e8f7a40a399e57`.
+- Test totals: 167/167. Base JVM suites 48/48; NCP manifest 14/14; version range 12/12; package reader 12/12; package store 10/10; dependency resolver 18/18; installed-package plan 7/7; profile snapshot/game-build matcher 13/13; profile store 18/18; profile composer 8/8; profile ID generator 7/7.
+- This build includes the profile-ID generator/interpolation fixes, `NcpProfileStore.create()`, the `Files.createLink()` no-replace publication path, and its regression test. It is CI compile-verified but has not been tested on the physical phone.
+- PR #1 is still a Draft and has not been merged into `main`.
 
 ## Install on the Samsung Android device
 
-1. Open the verified run #225 link above. Its APK includes the profile-creation UI and is compile-verified, but profile creation still requires physical-device testing. The later profile-ID fix is not in this APK.
+1. Open the verified run #255 link above. This APK includes the profile-ID fix and non-overwriting profile creation; physical-device testing is still required.
 2. In **Artifacts**, download `neocraft-debug-apk`.
 3. Extract `app-debug.apk` from the downloaded ZIP.
 4. Tap the APK and allow installation for the file manager/browser if Android requests it.
@@ -71,7 +57,7 @@ The picker stages the selected document in NeoCraft's private cache with a 128 M
 
 ## Profile snapshot, profile store, and composer tests (host CI only)
 
-The branch includes 13 profile snapshot/game-build matcher cases, 16 profile-store cases, and 8 profile-composer cases in source. Run #208 passed the first 29 cases, including the four integration tests for `load(profileId, plan, currentBuild)`. The composer self-test task is present in the workflow, but its execution for commit `ad52e836b199facb29b72cdd085b3c44826f1dc3` is not confirmed.
+The branch includes 13 profile snapshot/game-build matcher cases, 18 profile-store cases, and 8 profile-composer cases in source. Run #255 passed all 39 cases across these three suites (13 + 18 + 8), including the concurrent-create and no-replace publication regressions.
 
 Coverage in the current source includes:
 - snapshot validation: ID/name/game identity/fingerprint, required resolved dependencies, dependency-first ordering, and duplicate requests;
@@ -91,11 +77,11 @@ NcpProfileGameBuildMatcher is not yet used by an activation UI. The three-argume
 
 The browser calls listProfiles() and inspect(). It performs structural metadata validation only; it does not re-resolve dependencies or compare the saved game identity with the currently installed Minecraft build. Deletion calls NcpProfileStore.delete(profileId) after an explicit confirmation. It removes one .ncp-profile metadata file and does not uninstall referenced NCP packages or modify Minecraft. Profile creation, editing, package selection, and activation are not implemented.
 
-## Create a NeoMod profile (new source; CI/device verification pending)
+## Create a NeoMod profile (CI compile-verified; physical-device verification pending)
 
-The profile-creation action is present in the verified APK from run #225. The additional profile-ID generator and interpolation fixes from 2026-11-28 require a newer successful run before they can be tested:
+The profile-creation action, profile-ID generator/interpolation fixes, and non-overwriting store creation path are included in run #255. The seven profile-ID tests and 18 profile-store tests passed in that run:
 
-1. Install at least one trusted NCP package using **Установить NCP (только данные)**.
+1. Install at least one trusted NCP package using1. Install at least one trusted NCP package using **Установить NCP (только данные)**.
 2. Tap **Создать профиль NeoMod**. NeoCraft rechecks the installed Minecraft package and requires a readable SHA-256 digest for `base.apk`.
 3. Select one installed version per package ID. Mandatory dependencies are resolved automatically from a fresh integrity-checked package-store listing; optional dependencies are not auto-selected.
 4. Enter a display name and tap **Создать**.
