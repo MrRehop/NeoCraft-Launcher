@@ -185,7 +185,7 @@ The same dynamic-symbol inspection did not find direct undefined imports for com
 Architecture decision: keep cloud lobbies, local discovery, and game transport/hosting as separate services. Android NSD/mDNS may be evaluated as a discovery mechanism, but must not be treated as a Bedrock-compatible session transport without packet/protocol and device validation. No game-specific hooks or network protocol assumptions are approved by this evidence.
 
 
-## 14. Latest branch verification (2026-11-30)
+## 14. Previous branch verification (2026-11-30; superseded by run #259)
 
 GitHub Actions [run #255](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46358379770) completed successfully for PR head `521342d687f0264740652a1b5137e849c7aac875`. The job log confirms 167/167 self-test cases passed, including all 18 `NcpProfileStoreSelfTest` cases and all seven `NcpProfileIdGenerator` cases. Android `:app:assembleDebug` and artifact upload also succeeded.
 
