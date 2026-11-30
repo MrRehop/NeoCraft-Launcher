@@ -37,3 +37,8 @@ No in-game mod injection, native patching, or Minecraft modification is claimed.
 
 
 - The latest verified APK is run #225 (commit `5a302e2da29441ca02845c514857f998d61b7c40`). It includes the initial profile-creation UI but predates the 2026-11-28 profile-ID generator/interpolation changes and the subsequent non-overwriting profile-create API. The latest code commits have no confirmed CI result yet; profile editing and activation remain unimplemented.
+
+
+### Multiplayer research update (2026-11-30)
+
+Read-only ELF inspection of the archived Minecraft 1.26.13.1 ARM64 libraries confirmed that `libminecraftpe.so` imports PlayFab multiplayer lobby/matchmaking functions from `libPlayFabMultiplayer.so`. The PlayFab library contains cloud lobby and WebSocket/PubSub implementation strings. This does not establish local LAN discovery or offline hosting. NeoCraft will keep cloud lobby integration, local network discovery, and Bedrock game transport/hosting as separate concerns. Offline/LAN remains unimplemented pending protocol and device validation.
