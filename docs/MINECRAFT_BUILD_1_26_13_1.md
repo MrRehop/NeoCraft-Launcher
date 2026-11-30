@@ -69,22 +69,22 @@ However:
 
 Therefore the presence of this signature-metadata override code is confirmed, but its execution in this build is not. It must not be treated as an active compatibility feature or copied into NeoCraft. NeoCraft must verify the installed game's real signing identity rather than spoof package-signature metadata.
 
-## 6. Native library inspection (ARM64)
+## 6. Native library inspection (ARM64; socket-symbol result unresolved)
 
-The archived `lib/arm64-v8a/libminecraftpe.so` was extracted read-only and inspected as an ELF file:
+The archived `lib/arm64-v8a/libminecraftpe.so` was extracted read-only and identified as:
 
 - Size: 323,504,416 bytes
 - Format: ELF64, little-endian, AArch64 shared object
 - File status: stripped
 - SHA-256: `b0e046aabd0b813f51693b0be5d4d0bec448bd21cec6fc3cd8918435c455478b`
 
-Its dynamic dependencies include `libPlayFabMultiplayer.so`, `libHttpClient.Android.so`, `libfmod.so`, `libmaesdk.so`, Android system libraries, and the C/C++ runtime.
+Its recorded dynamic dependencies include `libPlayFabMultiplayer.so`, `libHttpClient.Android.so`, `libfmod.so`, `libmaesdk.so`, Android system libraries, and the C/C++ runtime.
 
-The undefined dynamic-symbol table includes standard networking imports such as `socket`, `bind`, `connect`, `listen`, `accept`, `sendto`, `recvfrom`, `recvmsg`, `setsockopt`, `getsockopt`, `getaddrinfo`, `gethostbyname`, `poll`, and `select`. It also references PlayFab multiplayer functions including `PFMultiplayerConnectToLobby`, `PFMultiplayerStartListeningForLobbyInvites`, and `PFLobbySendInvite`.
+**Important evidence correction:** the initial inspection notes for this section reported undefined dynamic imports for POSIX networking names such as `socket`, `bind`, `connect`, `sendto`, `recvfrom`, `setsockopt`, `getaddrinfo`, `poll`, and `select`. A later focused inspection recorded in section 9 did not reproduce direct undefined imports for common socket names in `libminecraftpe.so`. These two records conflict. The exact symbol-table output from both passes has not been reconciled in this document, so the presence of those POSIX imports must currently be treated as **unverified**. Do not use either record to infer that LAN is present or absent.
 
-This proves that the native library is linked against socket/network and online multiplayer APIs. It does **not** identify which call paths are used for local discovery, prove that broadcast/multicast LAN discovery is enabled, or establish offline hosting. A symbol import is not a runtime feature test.
+The later focused review did record direct PlayFab multiplayer imports in `libminecraftpe.so`; section 9 describes those findings. That linkage is evidence of integration with the PlayFab API, not evidence of local discovery, offline hosting, or a working LAN session.
 
-The filtered dynamic-symbol listing did not reveal a clearly named `JNI_OnLoad` or `Java_*` entry in this library. Because the library is stripped and JNI registration may be indirect or located in another library, this observation must not be treated as proof that no JNI interface exists.
+The earlier filtered listing did not reveal a clearly named `JNI_OnLoad` or `Java_*` entry in this library. Because the library is stripped and JNI registration may be indirect or located in another library, this observation must not be treated as proof that no JNI interface exists.
 
 No native offsets or hook points are proposed. The stripped binary and its large C++ implementation require a separately justified, build-specific analysis before any adapter can be considered.
 
