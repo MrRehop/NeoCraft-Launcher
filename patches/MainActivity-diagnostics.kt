@@ -21,6 +21,7 @@ import org.neocraft.neomod.core.ReviewedGameBuilds
 import org.neocraft.neomod.core.NcpPackageReader
 import org.neocraft.neomod.core.NcpPackageStore
 import org.neocraft.neomod.core.NcpProfileStore
+import org.neocraft.neomod.core.NcpProfileRevalidator
 import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
@@ -912,10 +913,18 @@ class MainActivity : Activity() {
                         textSize = 14f
                         setPadding(24, 8, 24, 8)
                     }
-                    val scroll = ScrollView(this).apply {
-                        addView(body)
+                    val verifyButton = Button(this).apply {
+                        text = "Повторно проверить профиль"
                     }
-                    AlertDialog.Builder(this)
+                    val content = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(body)
+                        addView(verifyButton)
+                    }
+                    val scroll = ScrollView(this).apply {
+                        addView(content)
+                    }
+                    val dialog = AlertDialog.Builder(this)
                         .setTitle(snapshot.displayName)
                         .setView(scroll)
                         .setNeutralButton("Удалить профиль") { _, _ ->
@@ -923,10 +932,101 @@ class MainActivity : Activity() {
                         }
                         .setPositiveButton("К списку") { _, _ -> showNeoModProfiles() }
                         .setNegativeButton("Закрыть", null)
-                        .show()
+                        .create()
+                    verifyButton.setOnClickListener {
+                        dialog.dismiss()
+                        revalidateNeoModProfile(snapshot.profileId)
+                    }
+                    dialog.show()
                     status.text = "Профиль ${snapshot.displayName} прочитан. Совместимость и активация не подтверждены."
                 }.onFailure { error ->
                     status.text = "Не удалось открыть профиль ${profileId}: ${error.message ?: error.javaClass.simpleName}"
+                }
+            }
+        }
+    }
+
+    /**
+     * Revalidates a saved profile against the current installed Minecraft identity
+     * and a freshly hash-checked NCP package-store plan. This is a point-in-time
+     * preflight only; it never activates or loads package content.
+     */
+    private fun revalidateNeoModProfile(profileId: String) {
+        val request = ++inspectionToken
+        checkButton.isEnabled = false
+        ncpButton.isEnabled = false
+        installNcpButton.isEnabled = false
+        manageNcpButton.isEnabled = false
+        profilesButton.isEnabled = false
+        createProfileButton.isEnabled = false
+        status.text = "Повторная проверка профиля $profileId…"
+
+        inspectionExecutor.execute {
+            val result = runCatching {
+                val game = when (val discovery = AndroidGameDiscovery(this).inspect("com.mojang.minecraftpe")) {
+                    is GameDiscoveryResult.Found -> discovery.fingerprint
+                    is GameDiscoveryResult.NotInstalled ->
+                        throw IllegalStateException("Minecraft ${discovery.packageName} не установлена")
+                    is GameDiscoveryResult.Unknown ->
+                        throw IllegalStateException("Не удалось проверить Minecraft: ${discovery.reason}")
+                }
+                val baseDigest = game.artifactDigests["base.apk"]
+                    ?: throw IllegalStateException("Не удалось получить SHA-256 установленного base.apk")
+                val currentBuild = org.neocraft.neomod.core.NcpGameBuildIdentity(
+                    game.packageName,
+                    game.versionCode,
+                    baseDigest,
+                )
+                NcpProfileRevalidator.revalidate(
+                    profileId = profileId,
+                    profileStore = NcpProfileStore(java.io.File(filesDir, "neomod")),
+                    packageStore = NcpPackageStore(java.io.File(filesDir, "neomod/ncp-store")),
+                    currentBuild = currentBuild,
+                )
+            }
+
+            runOnUiThread {
+                if (isFinishing || isDestroyed || request != inspectionToken) return@runOnUiThread
+                checkButton.isEnabled = true
+                ncpButton.isEnabled = true
+                installNcpButton.isEnabled = true
+                manageNcpButton.isEnabled = true
+                profilesButton.isEnabled = true
+                createProfileButton.isEnabled = true
+
+                result.onSuccess { validation ->
+                    val packages = validation.plan.selectedPackages
+                    val details = buildString {
+                        appendLine("Профиль: ${validation.snapshot.displayName} (${validation.snapshot.profileId})")
+                        appendLine("Minecraft: ${validation.snapshot.gameBuild.packageName}")
+                        appendLine("versionCode: ${validation.snapshot.gameBuild.versionCode}")
+                        appendLine("base.apk SHA-256: ${validation.snapshot.gameBuild.apkSha256}")
+                        appendLine("Проверено NCP-пакетов: ${packages.size}")
+                        packages.forEachIndexed { index, installed ->
+                            appendLine("${index + 1}. ${installed.id} v${installed.version}")
+                        }
+                        appendLine()
+                        appendLine("Зависимости и контрольные суммы установленных payload-файлов проверены.")
+                        appendLine("Проверка действует на момент выполнения.")
+                        appendLine("Совместимость runtime NeoMod не подтверждена; модификации не активированы.")
+                    }
+                    status.text = "Профиль ${validation.snapshot.displayName} прошёл повторную проверку. Активация не выполнялась."
+                    AlertDialog.Builder(this)
+                        .setTitle("Проверка профиля завершена")
+                        .setMessage(details)
+                        .setPositiveButton("Открыть профиль") { _, _ ->
+                            inspectNeoModProfile(profileId)
+                        }
+                        .setNegativeButton("Закрыть", null)
+                        .show()
+                }.onFailure { error ->
+                    val reason = error.message ?: error.javaClass.simpleName
+                    status.text = "Профиль $profileId не прошёл повторную проверку: $reason"
+                    AlertDialog.Builder(this)
+                        .setTitle("Проверка профиля не пройдена")
+                        .setMessage(reason)
+                        .setPositiveButton("Закрыть", null)
+                        .show()
                 }
             }
         }
