@@ -75,7 +75,7 @@ The profile-store load path validates the saved profile against the resolved pac
 5. Reopen the same profile, tap **Удалить профиль**, then confirm **Удалить**.
 6. Confirm the profile disappears from the list. The UI should state that only profile metadata was removed; installed NCP package data and Minecraft files are not modified.
 
-The browser calls `listProfiles()` and `inspect()`. It performs structural metadata validation only; it does not re-resolve dependencies or compare the saved game identity with the currently installed Minecraft build. Deletion calls `NcpProfileStore.delete(profileId)` after an explicit confirmation. It removes one `.ncp-profile` metadata file and does not uninstall referenced NCP packages or modify Minecraft. Profile creation and package selection are handled by the separate profile-creation action described below; profile editing and activation are not implemented.
+The profile list and initial detail view call `listProfiles()` and `inspect()`, so opening a profile alone performs structural metadata validation only. The detail dialog also exposes **Повторно проверить профиль**; this starts a separate point-in-time preflight described below. Deletion calls `NcpProfileStore.delete(profileId)` after an explicit confirmation. It removes one `.ncp-profile` metadata file and does not uninstall referenced NCP packages or modify Minecraft. Profile creation and package selection are handled by the separate profile-creation action described below; profile editing and activation are not implemented.
 
 ## Create a NeoMod profile (CI compile-verified; physical-device verification pending)
 
@@ -90,19 +90,25 @@ The profile-creation action, profile-ID generator/interpolation fixes, and non-o
 
 The current UI supplies NeoMod API version `1.0.0`. If the installed game identity or base.apk digest cannot be read, creation must fail rather than saving an incomplete target identity. If a requested package version is no longer installed or a mandatory dependency cannot be resolved, creation must fail without saving a profile.
 
-## Saved-profile revalidation (core API; not wired to activation UI)
+## Saved-profile revalidation (Android UI; point-in-time preflight)
 
-The branch adds `NcpProfileRevalidator.revalidate(profileId, profileStore, packageStore, currentBuild)`. It:
+The profile detail dialog now includes **Повторно проверить профиль**. Use it after installing or uninstalling NCP packages, or after Minecraft has been updated:
 
+1. Open **Профили NeoMod (просмотр)**.
+2. Select the saved profile.
+3. Tap **Повторно проверить профиль**.
+4. Wait for NeoCraft to re-read the installed Minecraft identity and NCP package store.
+5. On success, inspect the reported Minecraft package/versionCode/base.apk SHA-256 and the dependency-first package list. On failure, read the validation error; do not treat the saved profile as eligible for any future activation.
+
+The UI calls `NcpProfileRevalidator.revalidate(profileId, profileStore, packageStore, currentBuild)`. It:
 1. Reads the saved profile's structurally validated metadata.
-2. Re-reads the installed package store and verifies every installed payload against its recorded SHA-256.
+2. Re-reads the NCP package store and verifies installed payload hashes.
 3. Rebuilds the dependency-first plan from the saved requested package ranges and NeoMod API version.
-4. Loads the saved profile against that exact plan and the current Minecraft package name, PackageManager versionCode, and APK SHA-256.
+4. Compares the saved resolved package list and saved Minecraft package name, PackageManager versionCode, and base.apk SHA-256 with the current values read from Android.
 
-Run #259 passed all five revalidator self-tests: exact-plan success, missing mandatory dependency rejection, changed selected-version rejection, modified payload rejection, and current-game version mismatch rejection.
+The five core self-tests cover exact-plan success, missing mandatory dependency rejection, changed selected-version rejection, modified payload rejection, and current-game version mismatch rejection.
 
-This is a point-in-time preflight only. It does not lock package files after returning, activate content, or prove Minecraft runtime compatibility. It is not yet exposed in the Android UI.
-
+**Important:** a successful check is only a point-in-time profile/package-integrity result. It is not a Minecraft runtime compatibility test, an activation token, or proof that files remain unchanged after the check. It does not execute package content or load mods into Minecraft. NeoMod runtime compatibility remains unconfirmed, and activation remains unimplemented. Physical-device verification of this new button is pending.
 
 ## Collect Minecraft diagnostics
 
