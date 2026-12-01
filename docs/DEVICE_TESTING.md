@@ -1,8 +1,8 @@
 # Android device testing
 
-## Branch-head verification (checked 2026-11-30)
+## Branch-head verification (checked 2026-12-01)
 
-PR #1 remains open and in Draft state. Current PR head at the time of this code verification was `83fb6df73fb286c33298acd6558502a5f2ee41b8`. GitHub Actions run #259 completed successfully on 2026-11-30: 172/172 self-test cases passed, Android `:app:assembleDebug` succeeded, and the debug APK artifact was uploaded. Physical-device verification on the Samsung SM-A225F remains pending.
+PR #1 remains open and in Draft state. Its current head is `309b74ba2f263467eec5518963f3ce1e431d551b`. A comparison with the latest verified build commit `83fb6df73fb286c33298acd6558502a5f2ee41b8` shows four commits ahead, changing only `README.md`, `docs/DEVICE_TESTING.md`, and `docs/NEOMOD_ARCHITECTURE.md`; no Android source or build workflow files changed in that range. Therefore run #259 remains the latest verified Android build for the current source tree. It completed successfully on 2026-11-30: 172/172 self-test cases passed, Android `:app:assembleDebug` succeeded, and the debug APK artifact was uploaded. Physical-device verification on the Samsung SM-A225F remains pending.
 
 ## Current PR-branch build
 
@@ -31,7 +31,7 @@ Do not uninstall, replace, or modify Minecraft PE Patched. If Android refuses to
 3. If found, tap **Запустить Minecraft**.
 4. Confirm Minecraft opens normally.
 
-An earlier physical-device test on 2026-11-15 confirmed successful Minecraft discovery and launch-intent handoff on that earlier build. Run #208 has not yet been tested on the physical device. Launching the game does not prove NeoMod runtime compatibility.
+An earlier physical-device test on 2026-11-15 confirmed Minecraft discovery and launch-intent handoff on an earlier build. The current run #259 APK has not been tested on the physical device. Launching the game does not prove NeoMod runtime compatibility.
 
 ## Test the NCP picker and package store
 
@@ -64,7 +64,7 @@ Coverage in the current source includes:
 - game-build matching: exact package name, PackageManager versionCode, and APK SHA-256 match, plus explicit rejection of mismatches or malformed current identity;
 - profile storage: save/load, atomic replacement, invalid snapshot rejection, plan mismatch, corrupt/oversized record rejection, symlink rejection (including replaced profile-root symlink), scoped delete, and unsafe ID rejection.
 
-NcpProfileGameBuildMatcher is not yet used by an activation UI. The three-argument store load path composes it with package-plan validation and passed CI run #212. A future activation flow must supply the current installed-game identity and pass this check before offering activation. The new profile-creation UI source selects one exact installed version per package ID, rechecks the current Minecraft identity at save time, resolves dependencies with `NcpProfileComposer`, and stores only profile metadata; commit `ad52e836b199facb29b72cdd085b3c44826f1dc3` is pending CI and device verification. Profile editing and activation remain unimplemented. The read-only browser and metadata deletion are compile-verified in run #212.
+The profile-store load path validates the saved profile against the resolved package plan and current game identity. Run #259 also includes `NcpProfileRevalidator`, which rebuilds the dependency plan from the integrity-checked package store and checks the saved Minecraft identity; it is a core preflight API, not an activation UI. The profile-creation UI and read-only profile browser/metadata deletion are present in the CI-built source tree. Physical-device verification remains pending. Profile editing and activation remain unimplemented.
 
 ## Read-only NeoMod profile browser and metadata deletion (CI compile-verified; physical-device testing pending)
 
@@ -75,13 +75,13 @@ NcpProfileGameBuildMatcher is not yet used by an activation UI. The three-argume
 5. Reopen the same profile, tap **Удалить профиль**, then confirm **Удалить**.
 6. Confirm the profile disappears from the list. The UI should state that only profile metadata was removed; installed NCP package data and Minecraft files are not modified.
 
-The browser calls listProfiles() and inspect(). It performs structural metadata validation only; it does not re-resolve dependencies or compare the saved game identity with the currently installed Minecraft build. Deletion calls NcpProfileStore.delete(profileId) after an explicit confirmation. It removes one .ncp-profile metadata file and does not uninstall referenced NCP packages or modify Minecraft. Profile creation, editing, package selection, and activation are not implemented.
+The browser calls `listProfiles()` and `inspect()`. It performs structural metadata validation only; it does not re-resolve dependencies or compare the saved game identity with the currently installed Minecraft build. Deletion calls `NcpProfileStore.delete(profileId)` after an explicit confirmation. It removes one `.ncp-profile` metadata file and does not uninstall referenced NCP packages or modify Minecraft. Profile creation and package selection are handled by the separate profile-creation action described below; profile editing and activation are not implemented.
 
 ## Create a NeoMod profile (CI compile-verified; physical-device verification pending)
 
-The profile-creation action, profile-ID generator/interpolation fixes, and non-overwriting store creation path are included in run #255. The seven profile-ID tests and 18 profile-store tests passed in that run:
+The profile-creation action, profile-ID generator/interpolation fixes, and non-overwriting store creation path are included in the latest verified run #259. The seven profile-ID tests and 18 profile-store tests passed in that run:
 
-1. Install at least one trusted NCP package using1. Install at least one trusted NCP package using **Установить NCP (только данные)**.
+1. Install at least one trusted NCP package using **Установить NCP (только данные)**.
 2. Tap **Создать профиль NeoMod**. NeoCraft rechecks the installed Minecraft package and requires a readable SHA-256 digest for `base.apk`.
 3. Select one installed version per package ID. Mandatory dependencies are resolved automatically from a fresh integrity-checked package-store listing; optional dependencies are not auto-selected.
 4. Enter a display name and tap **Создать**.
