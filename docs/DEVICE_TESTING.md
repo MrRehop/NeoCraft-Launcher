@@ -2,15 +2,15 @@
 
 ## Branch-head verification (checked 2026-12-02)
 
-PR #1 remains open and in Draft state. The branch-head snapshot reviewed before this guide-only correction was `17770481fe8b2c5073c2054097369e0b5cb5fbc1`. The Android source snapshot at `7153abf2089129ac2e239da64c2926d051b2512c` was built successfully by run #267. All commits after that build, including this guide correction, change documentation only; no Android source or build workflow files changed after the verified build. At the reviewed snapshot, the branch was eleven commits ahead of run #259's build commit `83fb6df73fb286c33298acd6558502a5f2ee41b8` and had no commits behind.
+PR #1 remains open and in Draft state. The current branch head is `4e02661abc54f18056d1519d5c5ca85a1bc9ffad`. Comparing it with the Android source commit built by run #267 (`7153abf2089129ac2e239da64c2926d051b2512c`) shows five later commits and no commits behind; the changes are limited to `README.md` and files under `docs/`. No Android source or build workflow files changed after the verified build.
 
 The Android source change in this range adds a **Повторно проверить профиль** action to the saved-profile detail dialog; it invokes the existing point-in-time profile revalidator and does not activate packages. GitHub Actions run #267 completed successfully on 2026-12-01 for the source snapshot at `7153abf`: the self-test step, Android `:app:assembleDebug`, and APK artifact upload all succeeded. The artifact is available below. The new profile-revalidation button still needs physical-device verification on the Samsung SM-A225F. PR #1 remains a Draft and is not merged into `main`.
 
 ## Current PR-branch build
 
-- [GitHub Actions run #267](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582) — success for branch head `7153abf2089129ac2e239da64c2926d051b2512c`.
-- Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582/artifacts/15499928790), ZIP size 963,739 bytes, artifact ID 15499928790; expires 2027-03-01 14:56:08 UTC.
-- The run's build job completed the NeoMod self-test step, Android `:app:assembleDebug`, and artifact upload successfully. The current artifact's inner APK size and SHA-256 have not been independently extracted in this update.
+- [GitHub Actions run #267](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582) — successful build of Android source commit `7153abf2089129ac2e239da64c2926d051b2512c`; the current branch head is later but documentation-only.
+- Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582/artifacts/15499928790), ZIP size 963,739 bytes, SHA-256 `6393127e1186ccc3d6bb88bdb0e08a56eb224db8b39717ad7072d8a598ca3d66`; artifact ID 15499928790; expires 2027-03-01 14:56:08 UTC. Extracted `app-debug.apk`: 970,744 bytes, SHA-256 `d50093f66c47a3edb86dbc8c67c53682b363b234fe2096df2beb4065d34bc9b5`.
+- The run's logs confirm 172/172 self-test cases passed; Android `:app:assembleDebug` and artifact upload both succeeded. The downloaded APK archive was extracted and its SHA-256 independently computed in the working container.
 - This build includes the Android **Повторно проверить профиль** action added in commit `1c91f9fefc70b809c005ac5dd4c7034be278f6e4`. The button runs a point-in-time preflight only; it does not activate or load NCP content. Physical-device verification is pending.
 - Earlier [run #259](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137) on 2026-11-30 passed 172/172 self-test cases and built the previous Android source revision. Its artifact hashes are retained in the history below only as a prior baseline.
 - PR #1 remains a Draft and has not been merged into `main`.
