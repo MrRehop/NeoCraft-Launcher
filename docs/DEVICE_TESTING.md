@@ -2,7 +2,7 @@
 
 ## Branch-head verification (checked 2026-12-02)
 
-PR #1 remains open and in Draft state. The current branch head is `4e02661abc54f18056d1519d5c5ca85a1bc9ffad`. Comparing it with the Android source commit built by run #267 (`7153abf2089129ac2e239da64c2926d051b2512c`) shows five later commits and no commits behind; the changes are limited to `README.md` and files under `docs/`. No Android source or build workflow files changed after the verified build.
+PR #1 remains open and in Draft state. The Android source snapshot built by run #267 is commit `7153abf2089129ac2e239da64c2926d051b2512c`. The subsequent changes recorded in this verification pass are limited to `README.md` and files under `docs/`; no Android source or build workflow files changed after the verified build.
 
 The Android source change in this range adds a **Повторно проверить профиль** action to the saved-profile detail dialog; it invokes the existing point-in-time profile revalidator and does not activate packages. GitHub Actions run #267 completed successfully on 2026-12-01 for the source snapshot at `7153abf`: the self-test step, Android `:app:assembleDebug`, and APK artifact upload all succeeded. The artifact is available below. The new profile-revalidation button still needs physical-device verification on the Samsung SM-A225F. PR #1 remains a Draft and is not merged into `main`.
 
