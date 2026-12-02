@@ -1,22 +1,23 @@
 # Android device testing
 
-## Branch-head verification (checked 2026-12-01)
+## Branch-head verification (checked 2026-12-02)
 
-PR #1 remains open and in Draft state. Its current head is `309b74ba2f263467eec5518963f3ce1e431d551b`. A comparison with the latest verified build commit `83fb6df73fb286c33298acd6558502a5f2ee41b8` shows four commits ahead, changing only `README.md`, `docs/DEVICE_TESTING.md`, and `docs/NEOMOD_ARCHITECTURE.md`; no Android source or build workflow files changed in that range. Therefore run #259 remains the latest verified Android build for the current source tree. It completed successfully on 2026-11-30: 172/172 self-test cases passed, Android `:app:assembleDebug` succeeded, and the debug APK artifact was uploaded. Physical-device verification on the Samsung SM-A225F remains pending.
+PR #1 remains open and in Draft state. The current branch head is `7153abf2089129ac2e239da64c2926d051b2512c`. Compared with the run #259 build commit `83fb6df73fb286c33298acd6558502a5f2ee41b8`, the branch is eight commits ahead and has no commits behind. The changed paths are `README.md`, `docs/DEVICE_EVIDENCE_2026-12-01.md`, this guide, `docs/NEOMOD_ARCHITECTURE.md`, and `patches/MainActivity-diagnostics.kt`. The source change adds a **Повторно проверить профиль** action to the saved-profile detail dialog; it invokes the existing point-in-time profile revalidator and does not activate packages.
+
+GitHub Actions run #267 completed successfully on 2026-12-01 for this exact branch head. The self-test step, Android `:app:assembleDebug`, and APK artifact upload all completed successfully. The artifact is available below. The new profile-revalidation button still needs physical-device verification on the Samsung SM-A225F. PR #1 remains a Draft and is not merged into `main`.
 
 ## Current PR-branch build
 
-- [GitHub Actions run #259](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137) — success, commit `83fb6df73fb286c33298acd6558502a5f2ee41b8`.
-- Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137/artifacts/15390432567), ZIP size 961,197 bytes, artifact ID 15390432567.
-- Artifact ZIP SHA-256: `0880f663e65f751f0d598a34495c25ad4150812d7bf79028185e96791cc4075c`; expires 2027-02-28 14:49:11 UTC.
-- Extracted `app-debug.apk`: 968,188 bytes; SHA-256 `fd366c82eb372c3678327c7fa4e6d316dff804511f4bf72d3b17c0c0dc386bb4`.
-- Test totals: 172/172. Base JVM suites 48/48; NCP manifest 14/14; version range 12/12; package reader 12/12; package store 10/10; dependency resolver 18/18; installed-package plan 7/7; profile snapshot/game-build matcher 13/13; profile store 18/18; profile composer 8/8; profile ID generator 7/7; profile revalidator 5/5.
-- This build includes the new saved-profile revalidation API and its five tests, plus the profile-ID and non-overwriting profile-create changes. It is CI compile-verified but has not been tested on the physical phone.
+- [GitHub Actions run #267](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582) — success for branch head `7153abf2089129ac2e239da64c2926d051b2512c`.
+- Artifact: [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582/artifacts/15499928790), ZIP size 963,739 bytes, artifact ID 15499928790; expires 2027-03-01 14:56:08 UTC.
+- The run's build job completed the NeoMod self-test step, Android `:app:assembleDebug`, and artifact upload successfully. The current artifact's inner APK size and SHA-256 have not been independently extracted in this update.
+- This build includes the Android **Повторно проверить профиль** action added in commit `1c91f9fefc70b809c005ac5dd4c7034be278f6e4`. The button runs a point-in-time preflight only; it does not activate or load NCP content. Physical-device verification is pending.
+- Earlier [run #259](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137) on 2026-11-30 passed 172/172 self-test cases and built the previous Android source revision. Its artifact hashes are retained in the history below only as a prior baseline.
 - PR #1 remains a Draft and has not been merged into `main`.
 
 ## Install on the Samsung Android device
 
-1. Open the verified run #259 link above. This APK includes the saved-profile revalidation core and non-overwriting profile creation; physical-device testing is still required.
+1. Open the verified run #267 link above. This APK includes the saved-profile revalidation button in the profile detail dialog; physical-device testing of that button is still required.
 2. In **Artifacts**, download `neocraft-debug-apk`.
 3. Extract `app-debug.apk` from the downloaded ZIP.
 4. Tap the APK and allow installation for the file manager/browser if Android requests it.
@@ -92,7 +93,7 @@ The current UI supplies NeoMod API version `1.0.0`. If the installed game identi
 
 ## Saved-profile revalidation (Android UI; point-in-time preflight)
 
-The profile detail dialog now includes **Повторно проверить профиль**. Use it after installing or uninstalling NCP packages, or after Minecraft has been updated:
+The profile detail dialog in the run #267 APK includes **Повторно проверить профиль**. Use it after installing or uninstalling NCP packages, or after Minecraft has been updated:
 
 1. Open **Профили NeoMod (просмотр)**.
 2. Select the saved profile.
