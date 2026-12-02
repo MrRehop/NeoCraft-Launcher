@@ -130,3 +130,22 @@ The reviewed-build allow-list remains empty. Static DEX findings do not establis
 ## Privacy and safety
 
 Do not share passwords, GitHub tokens, signing keystores, or private keys. Do not install untrusted NCP packages. NCP validation is not publisher authentication and does not establish that a package is safe or compatible.
+
+## Uploaded screen recording review (2026-12-02; capture date/build not identified)
+
+A 51.46-second user-provided screen recording was reviewed on 2026-12-02. The recording's capture date and NeoCraft APK build identifier are not visible, so it cannot be attributed to run #267.
+
+Visible observations:
+- NeoCraft reports Minecraft as found, version name `1.26.13.1`, and Android PackageManager `versionCode 972601301`.
+- The displayed signer-certificate SHA-256 is `b369922ee3e720f359b9eec13af554dc87a0ec09f3ac49e7e123bc94fb985890`.
+- The app correctly displays compatibility as **not confirmed**, with the reason that no reviewed build record matches the package name and versionCode.
+- Profile creation is rejected because no verified NCP package is installed. The profile list is empty, and the NCP private store reports no packages.
+- The Android document picker shows no files available; no NCP package is selected or installed in this recording.
+
+Limits:
+- The recording does not show the installed `base.apk` SHA-256, a NeoCraft build ID, or a completed NCP installation.
+- It does not reach a saved-profile detail dialog, so it does not test **Повторно проверить профиль**.
+- It does not demonstrate mod activation, in-game content loading, offline hosting, or LAN discovery.
+
+Next device test: install the verified run #267 APK, download the safe Hello World NCP sample, install it as data-only, create a profile, reopen that profile, and test **Повторно проверить профиль**. Record the result and fresh Minecraft diagnostic output separately.
+
