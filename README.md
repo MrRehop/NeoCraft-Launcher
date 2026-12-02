@@ -11,8 +11,8 @@ The current NCP implementation and Android picker are being developed in [Pull R
 ## Latest verified PR-branch build
 
 - GitHub Actions [run #267](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582), commit `7153abf2089129ac2e239da64c2926d051b2512c`, completed successfully on 2026-12-01.
-- The workflow's NeoMod self-test step, Android `:app:assembleDebug`, and artifact upload all succeeded for the current branch head.
-- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582/artifacts/15499928790) is a 963,739-byte workflow ZIP (artifact ID 15499928790), expiring 2027-03-01 14:56:08 UTC. The inner APK size and SHA-256 have not been independently extracted in this update.
+- The workflow's NeoMod self-test step passed 172/172 cases, Android `:app:assembleDebug`, and artifact upload all succeeded for source commit `7153abf`. The current branch head is `4e02661`; five commits after the build contain documentation changes only (README and `docs/`), with no Android source or workflow changes.
+- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582/artifacts/15499928790) is a 963,739-byte workflow ZIP (artifact ID 15499928790; SHA-256 `6393127e1186ccc3d6bb88bdb0e08a56eb224db8b39717ad7072d8a598ca3d66`), expiring 2027-03-01 14:56:08 UTC. I downloaded and extracted it: `app-debug.apk` is 970,744 bytes with SHA-256 `d50093f66c47a3edb86dbc8c67c53682b363b234fe2096df2beb4065d34bc9b5`.
 - The current APK includes the saved-profile **Повторно проверить профиль** action in the Android profile detail dialog. It invokes a point-in-time preflight that rechecks the saved dependency plan, installed NCP payload hashes, and current Minecraft identity. It does not activate packages or load them into Minecraft.
 - The UI change was added in commit `1c91f9fefc70b809c005ac5dd4c7034be278f6e4`; run #266 also succeeded for that code commit, and run #267 succeeded for the later branch head.
 - Physical-device verification of the new button remains pending. The PR is still an unmerged Draft.
