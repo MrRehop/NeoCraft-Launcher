@@ -2,9 +2,9 @@
 
 ## Branch-head verification (checked 2026-12-02)
 
-PR #1 remains open and in Draft state. The current branch head is `7153abf2089129ac2e239da64c2926d051b2512c`. Compared with the run #259 build commit `83fb6df73fb286c33298acd6558502a5f2ee41b8`, the branch is eight commits ahead and has no commits behind. The changed paths are `README.md`, `docs/DEVICE_EVIDENCE_2026-12-01.md`, this guide, `docs/NEOMOD_ARCHITECTURE.md`, and `patches/MainActivity-diagnostics.kt`. The source change adds a **Повторно проверить профиль** action to the saved-profile detail dialog; it invokes the existing point-in-time profile revalidator and does not activate packages.
+PR #1 remains open and in Draft state. The current branch head is `17770481fe8b2c5073c2054097369e0b5cb5fbc1`. The Android source snapshot at `7153abf2089129ac2e239da64c2926d051b2512c` was built successfully by run #267. Three commits after that build update only `README.md`, this guide, and `docs/NEOMOD_ARCHITECTURE.md`; no Android source or build workflow files changed after the verified build. Compared with run #259's build commit `83fb6df73fb286c33298acd6558502a5f2ee41b8`, the branch is now eleven commits ahead and has no commits behind.
 
-GitHub Actions run #267 completed successfully on 2026-12-01 for this exact branch head. The self-test step, Android `:app:assembleDebug`, and APK artifact upload all completed successfully. The artifact is available below. The new profile-revalidation button still needs physical-device verification on the Samsung SM-A225F. PR #1 remains a Draft and is not merged into `main`.
+The Android source change in this range adds a **Повторно проверить профиль** action to the saved-profile detail dialog; it invokes the existing point-in-time profile revalidator and does not activate packages. GitHub Actions run #267 completed successfully on 2026-12-01 for the source snapshot at `7153abf`: the self-test step, Android `:app:assembleDebug`, and APK artifact upload all succeeded. The artifact is available below. The new profile-revalidation button still needs physical-device verification on the Samsung SM-A225F. PR #1 remains a Draft and is not merged into `main`.
 
 ## Current PR-branch build
 
