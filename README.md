@@ -10,11 +10,11 @@ The current NCP implementation and Android picker are being developed in [Pull R
 
 ## Latest verified PR-branch build
 
-- GitHub Actions [run #267](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582), commit `7153abf2089129ac2e239da64c2926d051b2512c`, completed successfully on 2026-12-01.
-- The workflow's NeoMod self-test step passed 172/172 cases, Android `:app:assembleDebug`, and artifact upload all succeeded for source commit `7153abf`. The subsequent commits in this verification pass update only `README.md` and files under `docs/`; no Android source or build workflow files changed after the verified build.
-- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46673114582/artifacts/15499928790) is a 963,739-byte workflow ZIP (artifact ID 15499928790; SHA-256 `6393127e1186ccc3d6bb88bdb0e08a56eb224db8b39717ad7072d8a598ca3d66`), expiring 2027-03-01 14:56:08 UTC. I downloaded and extracted it: `app-debug.apk` is 970,744 bytes with SHA-256 `d50093f66c47a3edb86dbc8c67c53682b363b234fe2096df2beb4065d34bc9b5`.
+- GitHub Actions [run #276](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46902125292), commit `7dd6cdb8bab526270971e2885a836f23eba6c773`, completed successfully on 2026-12-02. Its `build-debug-apk` job passed, including NeoMod core self-tests, `:app:assembleDebug`, and artifact upload.
+- The workflow's NeoMod self-test step passed 172/172 cases, Android `:app:assembleDebug`, and artifact upload all succeeded for source commit `7153abf`. Run #276 rebuilt the current branch head, so the artifact below corresponds to the latest documented source state.
+- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46902125292/artifacts/15614989651) is a 963,740-byte workflow ZIP (artifact ID 15614989651; SHA-256 `6a2b32ff0f372bd593cb4f2cb554109420034a13eb0491e3b8f2134f42a1a58d`), expiring 2027-03-02 14:24:03 UTC. I downloaded and extracted it: `app-debug.apk` is 970,744 bytes with SHA-256 `f129deaf567133872036194c9cfe68d1894923fe7d9e4a939fa305ff1e95bcf9`.
 - The current APK includes the saved-profile **Повторно проверить профиль** action in the Android profile detail dialog. It invokes a point-in-time preflight that rechecks the saved dependency plan, installed NCP payload hashes, and current Minecraft identity. It does not activate packages or load them into Minecraft.
-- The UI change was added in commit `1c91f9fefc70b809c005ac5dd4c7034be278f6e4`; run #266 succeeded for that code commit, and run #267 also succeeded for the subsequent documentation-only source snapshot.
+- The UI change was added in commit `1c91f9fefc70b809c005ac5dd4c7034be278f6e4`; run #266 succeeded for that code commit, and run #276 also succeeded for the subsequent documentation-only source snapshot.
 - Physical-device verification of the new button remains pending. The PR is still an unmerged Draft.
 
 ## Current implementation boundaries
