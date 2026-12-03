@@ -203,3 +203,27 @@ The PR branch adds `NcpProfileRevalidator` and `NcpProfileRevalidation`. Revalid
 Five self-tests cover exact-plan success, missing mandatory dependency, a changed selected dependency version, modified installed payload bytes, and a different current Minecraft versionCode. All five passed in GitHub Actions [run #259](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46443201137); the complete workflow passed 172/172 cases and Android `:app:assembleDebug`.
 
 The returned plan is a point-in-time validation result, not an activation token. The package store is not locked after the call returns; any future activation layer must address time-of-check/time-of-use changes and revalidate immediately before consuming package files. No profile activation, runtime loading, or Minecraft modification is implemented by this component.
+
+
+## 16. Activation boundary and TOCTOU requirements (2026-12-03)
+
+A source review of `NcpProfileRevalidator.kt`, `NcpPackageStore.kt`, and `NcpProfileStore.kt` confirms that profile revalidation is intentionally a sequence of reads, not a transaction spanning the profile store, package store, and any future game consumer:
+
+1. `NcpProfileRevalidator.revalidate()` structurally inspects the saved profile.
+2. `NcpInstalledPackagePlanResolver.resolve()` obtains a fresh installed-package plan; package-store listing verifies the installed payload inventory and SHA-256 values while reading it.
+3. `NcpProfileStore.load()` compares the saved plan and Minecraft identity.
+4. The method returns a plan containing package records and filesystem locations. Its documentation explicitly says those files are not guaranteed to remain unchanged after return.
+
+The package store serializes its own operations for a normalized store root, and the profile store serializes its own operations for its profile root. There is no shared lock or immutable hand-off covering both stores and a future activation consumer. Therefore a successful revalidation must not be used as a durable authorization to load files later. The existing five revalidation tests cover stale/missing dependencies, payload tampering before validation, and game-version mismatch; they do not cover mutation after revalidation returns.
+
+### Required design before any runtime activation implementation
+
+- Treat revalidation output as a diagnostic/preflight result only; never persist it as an activation grant.
+- At activation time, resolve the profile again and verify the current Minecraft identity again.
+- Materialize the exact dependency-first payload set into a fresh NeoCraft-owned staging directory, copying only manifest-listed files. Recompute each file's size and SHA-256 while copying; reject missing, extra, changed, symbolic-link, or non-regular entries.
+- Build an immutable activation manifest for that staged snapshot, recording profile ID, game identity, NeoMod API version, package IDs/versions, dependency order, relative paths, sizes, and digests.
+- Make the staged snapshot read-only to ordinary app code after commit, and ensure the runtime consumer reads only from that snapshot—not from mutable package-store paths.
+- Recheck the target game identity immediately before handing off to any runtime adapter. If the game or staged snapshot changes, abort and discard the staging directory.
+- Keep cleanup/recovery explicit: incomplete staging directories are never considered active; activation must be idempotent and must not modify Minecraft's private data unless a separately validated, supported integration mechanism is established.
+
+This is a design constraint, not an implementation claim. Android filesystem semantics, runtime adapter capabilities, and the actual Minecraft 1.26.13.1 loading mechanism remain unverified. No code, APK, or activation behavior was added by this review.
