@@ -1,5 +1,12 @@
 # Android device testing
 
+## Newer CI artifact (checked 2026-12-04)
+
+The branch snapshot at `ea2b7c58a4a77742520f102733cfa3d600620df9` was built successfully by [run #280](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47126804450). The downloaded [artifact ZIP](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47126804450/artifacts/15733816180) is 963,740 bytes; GitHub's SHA-256 and the locally recomputed SHA-256 both equal `349a0515d833d12281ce03a817256d4cbbfee2e49677fbc2b2c47ef3749e4824`. It contains `app-debug.apk` (970,744 bytes), whose extracted SHA-256 is `a88b4f75df078620c22d38f08d91afb888f990975e542fb66ce7ccee36710096`. The artifact expires 2027-03-03 14:27:05 UTC.
+
+Run #280's `build-debug-apk` job completed successfully, including core self-tests, `:app:assembleDebug`, and artifact upload. Its returned job summary does not provide an exact self-test count. The APK is CI-verified only; physical-device verification remains pending. See [BUILD_280_VERIFICATION_2026-12-04.md](BUILD_280_VERIFICATION_2026-12-04.md) for the verification record.
+
+
 ## Branch-head verification (checked 2026-12-03)
 
 PR #1 remains open and in Draft state. The current branch head `7dd6cdb8bab526270971e2885a836f23eba6c773` was built successfully by run #276 on 2026-12-02. Its build job completed the NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload.
