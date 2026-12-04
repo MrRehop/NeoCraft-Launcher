@@ -31,7 +31,7 @@ The current NCP implementation and Android picker are being developed in [Pull R
 No in-game mod injection, native patching, or Minecraft modification is claimed.
 
 
-- The latest verified APK artifact is run #267 (commit `7153abf2089129ac2e239da64c2926d051b2512c`). It includes the saved-profile revalidation UI action. Physical-device verification is pending; profile editing and activation remain unimplemented.
+- The latest verified APK artifact is run #276 (commit `7dd6cdb8bab526270971e2885a836f23eba6c773`), documented above. It includes the saved-profile revalidation UI action. Physical-device verification is pending; profile editing and activation remain unimplemented.
 
 
 ### Multiplayer research update (2026-11-30)
