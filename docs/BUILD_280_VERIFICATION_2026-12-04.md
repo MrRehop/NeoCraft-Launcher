@@ -4,7 +4,7 @@
 
 - Repository: `MrRehop/NeoCraft-Launcher`
 - Branch: `feature/ncp-package-reader`
-- Commit: `ea2b7c58a4a777270971e2885a836f23eba6c773`
+- Commit: `ea2b7c58a4a77742520f102733cfa3d600620df9`
 - Workflow run: [#280](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47126804450)
 - Workflow result: completed successfully.
 - Job: `build-debug-apk`, completed successfully. All 13 listed build/test/upload steps completed successfully, including NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload.
