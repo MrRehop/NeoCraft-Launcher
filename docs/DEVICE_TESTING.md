@@ -4,7 +4,7 @@
 
 The current branch head `6f82a6c588ea944726eb812b1f2385dcef25d19f` was built successfully by [run #286](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028). The single `build-debug-apk` job completed all steps, including NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload. The job summary does not expose the exact self-test count.
 
-The [neocraft-debug-apk artifact](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028/artifacts/15914477478) is 963,739 bytes; GitHub reports SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`. It expires 2027-03-05 04:20:24 UTC. This run is documentation-only relative to the prior Android source snapshot. The artifact has not yet been downloaded and independently inspected; do not describe the Run #280 APK as if it came from Run #286.
+The [neocraft-debug-apk artifact](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028/artifacts/15914477478) is 963,739 bytes; GitHub reports SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`. It expires 2027-03-05 04:20:24 UTC. This run is documentation-only relative to the prior Android source snapshot. The ZIP was downloaded and independently hashed: 963,739 bytes, SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`. It contains `app-debug.apk` (970,744 bytes), whose extracted SHA-256 is `e5a61d022c0794598a09f77307c5ea94bfc7edeb8c9326dd23fc292face5a50e`.
 
 
 ## Newer CI artifact (checked 2026-12-04)
@@ -31,7 +31,7 @@ The Android source change in this range adds a **Повторно провери
 
 ## Install on the Samsung Android device
 
-1. Open the verified run #267 link above. This APK includes the saved-profile revalidation button in the profile detail dialog; physical-device testing of that button is still required.
+1. Open the verified run #286 link above. This APK includes the saved-profile revalidation button in the profile detail dialog; physical-device testing of that button is still required.
 2. In **Artifacts**, download `neocraft-debug-apk`.
 3. Extract `app-debug.apk` from the downloaded ZIP.
 4. Tap the APK and allow installation for the file manager/browser if Android requests it.
