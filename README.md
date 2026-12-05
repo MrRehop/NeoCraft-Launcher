@@ -10,12 +10,11 @@ The current NCP implementation and Android picker are being developed in [Pull R
 
 ## Latest verified PR-branch build
 
-- GitHub Actions [run #280](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47126804450), commit `ea2b7c58a4a77742520f102733cfa3d600620df9`, completed successfully on 2026-12-03. Its `build-debug-apk` job passed all 13 listed steps, including NeoMod core self-tests, `:app:assembleDebug`, and artifact upload.
-- Run #276's NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload all completed successfully. The latest job summary does not expose the exact self-test count; the earlier run #267 explicitly recorded 172/172.
-- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/46902125292/artifacts/15614989651) is a 963,740-byte workflow ZIP (artifact ID 15614989651; SHA-256 `6a2b32ff0f372bd593cb4f2cb554109420034a13eb0491e3b8f2134f42a1a58d`), expiring 2027-03-02 14:24:03 UTC. I downloaded and extracted it: `app-debug.apk` is 970,744 bytes with SHA-256 `f129deaf567133872036194c9cfe68d1894923fe7d9e4a939fa305ff1e95bcf9`.
-- The current APK includes the saved-profile **Повторно проверить профиль** action in the Android profile detail dialog. It invokes a point-in-time preflight that rechecks the saved dependency plan, installed NCP payload hashes, and current Minecraft identity. It does not activate packages or load them into Minecraft.
-- The UI change was added in commit `1c91f9fefc70b809c005ac5dd4c7034be278f6e4`; run #266 succeeded for that code commit, and run #276 also succeeded for the subsequent documentation-only source snapshot.
-- Physical-device verification of the new button remains pending. The PR is still an unmerged Draft.
+- GitHub Actions [run #286](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028), commit `6f82a6c588ea944726eb812b1f2385dcef25d19f`, completed successfully on 2026-12-05. The job passed the NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload. The job summary does not expose the exact self-test count.
+- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028/artifacts/15914477478) is a 963,739-byte workflow ZIP (artifact ID 15914477478; SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`), expiring 2027-03-05 04:20:24 UTC. The artifact is available in GitHub Actions; its APK has not yet been downloaded and independently hashed in this run.
+- Run #286 is based on a documentation-only commit that marks conflicting POSIX socket-import findings as unconfirmed. It does not change Android source or add runtime functionality.
+- The previously downloaded Run #280 APK remains the latest locally extracted APK in the working environment; it is not the Run #286 artifact. Physical-device verification of profile revalidation remains pending.
+- PR #1 remains an unmerged Draft.
 
 ## Current implementation boundaries
 
