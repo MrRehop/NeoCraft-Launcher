@@ -28,7 +28,7 @@ The job summary confirms the self-test step succeeded, but does not expose an ex
 - Expiration: 2027-03-05 04:20:24 UTC
 - [Download through GitHub Actions](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028/artifacts/15914477478)
 
-The artifact has not been downloaded and independently hashed in this verification pass. No APK file size or APK SHA-256 is claimed for Run #286. The locally available APK from Run #280 is a different artifact and must not be conflated with this run.
+The artifact was downloaded and independently checked. ZIP: 963,739 bytes; SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`. It contains `app-debug.apk` (970,744 bytes), extracted and hashed as `e5a61d022c0794598a09f77307c5ea94bfc7edeb8c9326dd23fc292face5a50e`. The APK contains five DEX files and an Android manifest. This is archive inspection only, not a device installation or runtime test.
 
 ## Scope
 
