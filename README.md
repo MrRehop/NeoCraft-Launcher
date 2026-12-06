@@ -10,10 +10,10 @@ The current NCP implementation and Android picker are being developed in [Pull R
 
 ## Latest verified PR-branch build
 
-- GitHub Actions [run #286](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028), commit `6f82a6c588ea944726eb812b1f2385dcef25d19f`, completed successfully on 2026-12-05. The job passed the NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload. The job summary does not expose the exact self-test count.
-- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028/artifacts/15914477478) is a 963,739-byte workflow ZIP (artifact ID 15914477478; SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`), expiring 2027-03-05 04:20:24 UTC. The artifact is available in GitHub Actions; its APK has not yet been downloaded and independently hashed in this run.
-- Run #286 is based on a documentation-only commit that marks conflicting POSIX socket-import findings as unconfirmed. It does not change Android source or add runtime functionality.
-- The previously downloaded Run #280 APK remains the latest locally extracted APK in the working environment; it is not the Run #286 artifact. Physical-device verification of profile revalidation remains pending.
+- GitHub Actions [run #292](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47533088761), commit `98530dc72801316612879e9b064f244c4f5a5907`, completed successfully on 2026-12-05. The job passed the NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload. The job summary does not expose the exact self-test count.
+- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47533088761/artifacts/15937259979) is a 963,740-byte workflow ZIP (artifact ID 15937259979; SHA-256 `76543378d6e4ff93825416088b04158925684844a6de8379941ab74ff7f6793f`), expiring 2027-03-05 14:53:53 UTC. This digest is the GitHub artifact archive digest, not an independently calculated APK digest.
+- Run #292 is based on the current PR-branch head. Its successful steps include NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload. This confirms the CI workflow, not physical-device behavior or in-game mod loading.
+- Physical-device verification of profile revalidation remains pending.
 - PR #1 remains an unmerged Draft.
 
 ## Current implementation boundaries
@@ -30,7 +30,7 @@ The current NCP implementation and Android picker are being developed in [Pull R
 No in-game mod injection, native patching, or Minecraft modification is claimed.
 
 
-- The latest verified APK artifact is run #276 (commit `7dd6cdb8bab526270971e2885a836f23eba6c773`), documented above. It includes the saved-profile revalidation UI action. Physical-device verification is pending; profile editing and activation remain unimplemented.
+- The latest verified APK artifact is run #292 (commit `98530dc72801316612879e9b064f244c4f5a5907`), documented above. It includes the saved-profile revalidation UI action. Physical-device verification is pending; profile editing and activation remain unimplemented.
 
 
 ### Multiplayer research update (2026-11-30)
