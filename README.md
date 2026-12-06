@@ -10,27 +10,18 @@ The current NCP implementation and Android picker are being developed in [Pull R
 
 ## Latest verified PR-branch build
 
-- GitHub Actions [run #292](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47533088761), commit `98530dc72801316612879e9b064f244c4f5a5907`, completed successfully on 2026-12-05. The job passed the NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload. The job summary does not expose the exact self-test count.
-- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47533088761/artifacts/15937259979) is a 963,740-byte workflow ZIP (artifact ID 15937259979; SHA-256 `76543378d6e4ff93825416088b04158925684844a6de8379941ab74ff7f6793f`), expiring 2027-03-05 14:53:53 UTC. This digest is the GitHub artifact archive digest, not an independently calculated APK digest.
-- Run #292 is based on the current PR-branch head. Its successful steps include NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload. This confirms the CI workflow, not physical-device behavior or in-game mod loading.
+- GitHub Actions [run #293](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47608030076), branch-head commit `3a333f8314d0e86f350e1141b898299e84546887`, completed successfully on 2026-12-06. The job passed the NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload. The run is documentation-only relative to the preceding Android source snapshot; it does not introduce a new runtime feature. The job summary does not expose the exact self-test count.
+- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47608030076/artifacts/15970175883) is a 963,741-byte workflow ZIP (artifact ID 15970175883; GitHub-reported SHA-256 `bbbbbc88903b448fb0aa06a9577891538ad0e154b51872b66030a417a83b32e6`), expiring 2027-03-06 04:24:08 UTC. This is the artifact archive digest; the APK inside has not been independently extracted and hashed in this run.
+- Run #293 is based on the current PR-branch head. Its successful steps include NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload. This confirms the CI workflow, not physical-device behavior or in-game mod loading.
 - Physical-device verification of profile revalidation remains pending.
-- PR #1 remains an unmerged Draft.
-
-## Current implementation boundaries
-
-- Minecraft package discovery, identity diagnostics, and launch-intent handoff are implemented.
-- The reviewed Minecraft build allow-list is intentionally empty. Discovering or launching a game does not establish NeoMod compatibility.
-- Minecraft PE Patched 1.26.13.1 remains an unreviewed candidate. The archived APK SHA-256 matches the device diagnostic (`6a50dea2…d8a916`). Static DEX analysis confirmed that `MainActivity.onCreate` calls `Patches.patch(Context)`, which edits Minecraft's private `external_servers.txt` and `options.txt`; this is a server-list/options patch, not a NeoMod runtime. The ARM64 library is linked to PlayFab multiplayer APIs. Two static-review records conflict on whether `libminecraftpe.so` directly imports common POSIX socket functions; that socket-symbol result remains unresolved. Neither symbol presence nor absence proves LAN discovery or offline hosting. A separate signature-metadata override component is present, but its execution is not established. See [the build and patch review](./docs/MINECRAFT_BUILD_1_26_13_1.md). No runtime compatibility probe has passed.
-- NCP v1 manifest decoding, read-only ZIP validation, ZIP metadata checks, and a transactional data-only package store are implemented on the PR branch and pass the listed CI tests.
-- The Android NCP screen provides read-only validation, explicit data-only installation into NeoCraft private storage, listing, and uninstall. Stored packages are not activated or loaded into Minecraft.
-- `NcpProfileRevalidator` is exposed through **Повторно проверить профиль** in the Android profile-detail dialog. It rebuilds a saved profile's dependency plan from the current integrity-checked store and checks the current Minecraft identity. This is a point-in-time preflight, not an activation gate; it does not activate content. The five core revalidation tests passed in runs #259 and #267, and the Android UI change is compile-verified in run #267.
+- PR #1 remains an unmerged Draft. The five core revalidation tests passed in runs #259 and #267, and the Android UI change is compile-verified in run #267.
 - The legacy `.nmod` reader is separate from NCP and must not be treated as an NCP reader.
 - Offline/LAN multiplayer remains planned, not implemented.
 
 No in-game mod injection, native patching, or Minecraft modification is claimed.
 
 
-- The latest verified APK artifact is run #292 (commit `98530dc72801316612879e9b064f244c4f5a5907`), documented above. It includes the saved-profile revalidation UI action. Physical-device verification is pending; profile editing and activation remain unimplemented.
+- The latest verified CI APK artifact is run #293 (commit `3a333f8314d0e86f350e1141b898299e84546887`), documented above. This is a documentation-only successor to the source snapshot built in run #292; it does not add Android functionality. Physical-device verification is pending; profile editing and activation remain unimplemented.
 
 
 ### Multiplayer research update (2026-11-30)
