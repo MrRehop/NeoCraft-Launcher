@@ -1,10 +1,12 @@
 # Android device testing
 
-## Latest branch-head CI build (checked 2026-12-05)
+## Latest branch-head CI build (checked 2026-12-06)
 
-The current branch head `6f82a6c588ea944726eb812b1f2385dcef25d19f` was built successfully by [run #286](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028). The single `build-debug-apk` job completed all steps, including NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload. The job summary does not expose the exact self-test count.
+The current branch head `3a333f8314d0e86f350e1141b898299e84546887` was built successfully by [run #293](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47608030076). The single `build-debug-apk` job completed all steps, including NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload. The exact self-test count is not exposed in the returned job summary.
 
-The [neocraft-debug-apk artifact](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47478113028/artifacts/15914477478) is 963,739 bytes; GitHub reports SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`. It expires 2027-03-05 04:20:24 UTC. This run is documentation-only relative to the prior Android source snapshot. The ZIP was downloaded and independently hashed: 963,739 bytes, SHA-256 `9de95506b6997048ad0b5db977b792812a1891ca23c768d3eaffdc9428369786`. It contains `app-debug.apk` (970,744 bytes), whose extracted SHA-256 is `e5a61d022c0794598a09f77307c5ea94bfc7edeb8c9326dd23fc292face5a50e`.
+The [neocraft-debug-apk artifact](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47608030076/artifacts/15970175883) is 963,741 bytes; GitHub reports SHA-256 `bbbbbc88903b448fb0aa06a9577891538ad0e154b51872b66030a417a83b32e6`. It expires 2027-03-06 04:24:08 UTC. This is the workflow ZIP digest; the archive was not downloaded and independently hashed in this run, so no extracted APK hash is asserted.
+
+Run #293 builds the current documentation-only branch-head commit. Its Android source snapshot is unchanged from the preceding run #292. It confirms CI compilation and packaging, not physical-device behavior or mod activation. PR #1 remains a Draft and is not merged into `main`.
 
 
 ## Newer CI artifact (checked 2026-12-04)
@@ -31,7 +33,7 @@ The Android source change in this range adds a **Повторно провери
 
 ## Install on the Samsung Android device
 
-1. Open the verified run #286 link above. This APK includes the saved-profile revalidation button in the profile detail dialog; physical-device testing of that button is still required.
+1. Open the verified run #293 link above. This APK includes the saved-profile revalidation button in the profile detail dialog; physical-device testing of that button is still required.
 2. In **Artifacts**, download `neocraft-debug-apk`.
 3. Extract `app-debug.apk` from the downloaded ZIP.
 4. Tap the APK and allow installation for the file manager/browser if Android requests it.
@@ -46,7 +48,7 @@ Do not uninstall, replace, or modify Minecraft PE Patched. If Android refuses to
 3. If found, tap **Запустить Minecraft**.
 4. Confirm Minecraft opens normally.
 
-An earlier physical-device test on 2026-11-15 confirmed Minecraft discovery and launch-intent handoff on an earlier build. The current run #259 APK has not been tested on the physical device. Launching the game does not prove NeoMod runtime compatibility.
+An earlier physical-device test on 2026-11-15 confirmed Minecraft discovery and launch-intent handoff on an earlier build. The current run #293 APK has not been tested on the physical device. Launching the game does not prove NeoMod runtime compatibility.
 
 ## Test the NCP picker and package store
 
@@ -161,5 +163,5 @@ Limits:
 - It does not reach a saved-profile detail dialog, so it does not test **Повторно проверить профиль**.
 - It does not demonstrate mod activation, in-game content loading, offline hosting, or LAN discovery.
 
-Next device test: install the verified run #267 APK, download the safe Hello World NCP sample, install it as data-only, create a profile, reopen that profile, and test **Повторно проверить профиль**. Record the result and fresh Minecraft diagnostic output separately.
+Next device test: install the verified run #293 APK, download the safe Hello World NCP sample, install it as data-only, create a profile, reopen that profile, and test **Повторно проверить профиль**. Record the result and fresh Minecraft diagnostic output separately.
 
