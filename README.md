@@ -27,3 +27,7 @@ No in-game mod injection, native patching, or Minecraft modification is claimed.
 ### Multiplayer research update (2026-11-30)
 
 Read-only ELF inspection of the archived Minecraft 1.26.13.1 ARM64 libraries confirmed that `libminecraftpe.so` imports PlayFab multiplayer lobby/matchmaking functions from `libPlayFabMultiplayer.so`. The PlayFab library contains cloud lobby and WebSocket/PubSub implementation strings. This does not establish local LAN discovery or offline hosting. NeoCraft will keep cloud lobby integration, local network discovery, and Bedrock game transport/hosting as separate concerns. Offline/LAN remains unimplemented pending protocol and device validation.
+
+### Activation snapshot design status (2026-12-07)
+
+The current design contract for a future activation snapshot is documented in [`docs/NEOMOD_ARCHITECTURE.md`](./docs/NEOMOD_ARCHITECTURE.md#17-activation-snapshot-input-contract-2026-12-07). It defines the validated profile-plan input, no-follow file handling, streamed copy with size/SHA-256 rechecks, exact staged inventory, unique publication, and cleanup on failure. This is documentation only: `NcpActivationSnapshotBuilder` is not implemented, no runtime activation is available, and the contract does not establish Minecraft content compatibility. The documentation-only commit was CI-checked successfully in [run #296](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47753823118); the latest verified APK remains run #293.
