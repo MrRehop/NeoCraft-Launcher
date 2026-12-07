@@ -227,3 +227,38 @@ The package store serializes its own operations for a normalized store root, and
 - Keep cleanup/recovery explicit: incomplete staging directories are never considered active; activation must be idempotent and must not modify Minecraft's private data unless a separately validated, supported integration mechanism is established.
 
 This is a design constraint, not an implementation claim. Android filesystem semantics, runtime adapter capabilities, and the actual Minecraft 1.26.13.1 loading mechanism remain unverified. No code, APK, or activation behavior was added by this review.
+
+
+## 17. Activation snapshot input contract (2026-12-07)
+
+The current source defines the hand-off from profile validation as:
+
+- `NcpInstalledPackagePlan.resolution`: the dependency resolution result;
+- `NcpInstalledPackagePlan.selectedPackages`: dependency-ordered `NcpPackageStore.InstalledPackage` records;
+- each installed record exposes `directory`, `manifest`, and `files: List<NcpVerifiedFile>`;
+- each `NcpVerifiedFile` contains a relative `path`, byte `size`, and lowercase SHA-256 digest.
+
+`NcpProfileRevalidator.revalidate()` obtains that plan from `NcpPackageStore.listInstalled()`, which re-inspects package directories and verifies the declared inventory and payload digests before returning. The plan remains point-in-time data; it is not a lock or activation capability.
+
+### Builder boundary
+
+The first snapshot builder should accept the resolved plan and a caller-selected snapshot root, but must treat every path in the plan as untrusted input. It must not expose package-store paths as runtime paths. For each selected package it should:
+
+1. derive the source only from the installed package directory plus a validated manifest-relative file path;
+2. reject symbolic links and non-regular files using no-follow checks;
+3. stream-copy each file while computing SHA-256 and byte count, comparing both with the corresponding `NcpVerifiedFile`;
+4. enumerate the completed staging tree without following links and require its regular-file inventory to equal the expected inventory exactly;
+5. write a deterministic snapshot manifest containing package ID/version, dependency order, relative paths, sizes, and digests;
+6. publish the completed directory under a new unique name on the same filesystem, without replacing an existing snapshot; remove staging on every failed attempt.
+
+The builder must not call profile-store or package-store internals, mutate installed packages, or launch Minecraft. A successful snapshot proves only that an isolated data copy matches the verified plan. It does not prove that Minecraft can consume the content format.
+
+### Concurrency limitation
+
+The package store serializes its own operations, while the profile store has a separate lock. The current public plan object does not retain either lock. Therefore the builder must revalidate the source tree while copying and must fail closed on any mismatch. This does not provide a cross-store transaction or protection against an external process changing files during the copy; the final staged inventory and hashes are the acceptance boundary. A future runtime adapter must consume only the published snapshot, never the mutable package-store directory.
+
+### Error contract
+
+Use the existing `NcpValidationException(code, message)` convention. Preserve specific existing codes where applicable (`NCP_PATH_UNSAFE`, `NCP_HASH_MISMATCH`, `NCP_FILE_INVENTORY_MISMATCH`, `NCP_STORE_INVALID`); add a dedicated snapshot I/O/publication code only if the implementation needs to distinguish it. Failed attempts must leave no published destination.
+
+This is an implementation contract, not a claim that `NcpActivationSnapshotBuilder` exists. CI wiring and adversarial self-tests remain required before the component can be treated as implemented.
