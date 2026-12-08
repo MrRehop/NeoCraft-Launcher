@@ -1,0 +1,131 @@
+package org.neocraft.neomod.core
+
+import java.io.File
+import java.nio.file.Files
+import java.security.MessageDigest
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+private fun snapshotTestHash(bytes: ByteArray): String =
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+private fun snapshotTestPackage(root: File, payload: ByteArray): File {
+    val manifest = """
+        {
+          "format":"org.neocraft.ncp",
+          "formatVersion":1,
+          "id":"sample_mod",
+          "name":"Sample",
+          "publisher":"NeoCraft Tests",
+          "version":"1.0.0",
+          "api":{"versionRange":">=1.0.0 <2.0.0"},
+          "capabilities":[],
+          "dependencies":[],
+          "optionalDependencies":[],
+          "conflicts":[],
+          "content":[],
+          "files":[{"path":"content/data.bin","size":${payload.size},"sha256":"${snapshotTestHash(payload)}"}],
+          "extensions":{}
+        }
+    """.trimIndent()
+    val archive = File.createTempFile("ncp-snapshot-", ".ncp", root)
+    ZipOutputStream(archive.outputStream()).use { zip ->
+        zip.putNextEntry(ZipEntry("manifest.json"))
+        zip.write(manifest.toByteArray(Charsets.UTF_8))
+        zip.closeEntry()
+        zip.putNextEntry(ZipEntry("content/data.bin"))
+        zip.write(payload)
+        zip.closeEntry()
+    }
+    return archive
+}
+
+private data class SnapshotFixture(
+    val root: File,
+    val store: NcpPackageStore,
+    val plan: NcpInstalledPackagePlan,
+    val sourceFile: File,
+)
+
+private fun newSnapshotFixture(): SnapshotFixture {
+    val root = Files.createTempDirectory("ncp-activation-snapshot-test-").toFile()
+    val store = NcpPackageStore(File(root, "store"))
+    val payload = "verified-payload".toByteArray(Charsets.UTF_8)
+    val archive = snapshotTestPackage(root, payload)
+    try {
+        store.install(archive)
+    } finally {
+        archive.delete()
+    }
+    val plan = NcpInstalledPackagePlanResolver.resolve(
+        store,
+        listOf(NcpDependency("sample_mod", "1.0.0")),
+        "1.0.0",
+    )
+    return SnapshotFixture(
+        root,
+        store,
+        plan,
+        File(root, "store/packages/sample_mod/1.0.0/content/data.bin"),
+    )
+}
+
+private fun expectSnapshotError(code: String, block: () -> Unit) {
+    val error = runCatching(block).exceptionOrNull()
+    check(error is NcpValidationException && error.code == code) {
+        "expected $code, got ${error?.javaClass?.simpleName}: ${error?.message}"
+    }
+}
+
+fun main() {
+    val tests = listOf(
+        "snapshot copies exact verified bytes and publishes a manifest" to {
+            val fixture = newSnapshotFixture()
+            try {
+                val output = File(fixture.root, "snapshots")
+                val snapshot = NcpActivationSnapshotBuilder.build(fixture.plan, output)
+                val copied = File(snapshot.directory, "sample_mod/1.0.0/content/data.bin")
+                check(copied.readBytes().contentEquals(fixture.sourceFile.readBytes()))
+                check(snapshot.files.size == 1)
+                check(snapshot.files.single().sha256 == snapshotTestHash(copied.readBytes()))
+                check(File(snapshot.directory, "snapshot.manifest").isFile)
+                check(snapshot.directory.parentFile == output)
+                check(output.listFiles()!!.map { it.name } == listOf(snapshot.id))
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
+        "snapshot rejects payload changed after plan verification and removes staging" to {
+            val fixture = newSnapshotFixture()
+            try {
+                fixture.sourceFile.writeText("tampered")
+                val output = File(fixture.root, "snapshots")
+                expectSnapshotError("NCP_HASH_MISMATCH") {
+                    NcpActivationSnapshotBuilder.build(fixture.plan, output)
+                }
+                check(!output.exists() || output.listFiles().orEmpty().isEmpty())
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
+        "snapshot rejects a symbolic link in installed package payload" to {
+            val fixture = newSnapshotFixture()
+            try {
+                val outside = File(fixture.root, "outside.bin")
+                outside.writeText("outside")
+                Files.delete(fixture.sourceFile.toPath())
+                Files.createSymbolicLink(fixture.sourceFile.toPath(), outside.toPath())
+                expectSnapshotError("NCP_STORE_INVALID") {
+                    NcpActivationSnapshotBuilder.build(fixture.plan, File(fixture.root, "snapshots"))
+                }
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
+    )
+    tests.forEach { (name, testCase) ->
+        testCase()
+        println("PASS: $name")
+    }
+    println("NCP ACTIVATION SNAPSHOT RESULT: ${tests.size}/${tests.size} tests passed")
+}
