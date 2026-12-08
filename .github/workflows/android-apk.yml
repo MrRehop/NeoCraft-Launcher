@@ -62,6 +62,7 @@ jobs:
           cp patches/NcpInstalledPackagePlanResolver.kt NeoCraft/neomod-core/src/main/kotlin/org/neocraft/neomod/core/NcpInstalledPackagePlanResolver.kt
           cp patches/NcpProfileComposer.kt NeoCraft/neomod-core/src/main/kotlin/org/neocraft/neomod/core/NcpProfileComposer.kt
           cp patches/NcpProfileRevalidator.kt NeoCraft/neomod-core/src/main/kotlin/org/neocraft/neomod/core/NcpProfileRevalidator.kt
+          cp patches/NcpActivationSnapshotBuilder.kt NeoCraft/neomod-core/src/main/kotlin/org/neocraft/neomod/core/NcpActivationSnapshotBuilder.kt
           cp patches/NcpProfileIdGenerator.kt NeoCraft/neomod-core/src/main/kotlin/org/neocraft/neomod/core/NcpProfileIdGenerator.kt
           cp patches/NcpProfileSnapshot.kt NeoCraft/neomod-core/src/main/kotlin/org/neocraft/neomod/core/NcpProfileSnapshot.kt
           cp patches/NcpProfileStore.kt NeoCraft/neomod-core/src/main/kotlin/org/neocraft/neomod/core/NcpProfileStore.kt
