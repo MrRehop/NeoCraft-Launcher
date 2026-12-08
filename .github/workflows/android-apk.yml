@@ -71,6 +71,7 @@ jobs:
           cp patches/NcpProfileStoreSelfTest.kt NeoCraft/neomod-core/src/test/kotlin/org/neocraft/neomod/core/NcpProfileStoreSelfTest.kt
           cp patches/NcpProfileComposerSelfTest.kt NeoCraft/neomod-core/src/test/kotlin/org/neocraft/neomod/core/NcpProfileComposerSelfTest.kt
           cp patches/NcpProfileRevalidatorSelfTest.kt NeoCraft/neomod-core/src/test/kotlin/org/neocraft/neomod/core/NcpProfileRevalidatorSelfTest.kt
+          cp patches/NcpActivationSnapshotBuilderSelfTest.kt NeoCraft/neomod-core/src/test/kotlin/org/neocraft/neomod/core/NcpActivationSnapshotBuilderSelfTest.kt
           cp patches/NcpProfileIdGeneratorSelfTest.kt NeoCraft/neomod-core/src/test/kotlin/org/neocraft/neomod/core/NcpProfileIdGeneratorSelfTest.kt
           cp patches/AndroidGameDiscovery-artifact-digests.kt NeoCraft/android-integration/src/main/kotlin/org/neocraft/neomod/android/AndroidGameDiscovery.kt
           cp patches/MainActivity-diagnostics.kt NeoCraft/app/src/main/java/org/neocraft/launcher/MainActivity.kt
@@ -142,10 +143,15 @@ jobs:
               classpath = sourceSets["test"].runtimeClasspath
               mainClass.set("org.neocraft.neomod.core.NcpProfileRevalidatorSelfTestKt")
           }
+          tasks.register<JavaExec>("ncpActivationSnapshotBuilderSelfTest") {
+              dependsOn(tasks.testClasses)
+              classpath = sourceSets["test"].runtimeClasspath
+              mainClass.set("org.neocraft.neomod.core.NcpActivationSnapshotBuilderSelfTestKt")
+          }
           EOF
       - name: Run NeoMod core self-tests
         working-directory: NeoCraft
-        run: gradle --no-daemon :neomod-core:selfTest :neomod-core:ncpManifestSelfTest :neomod-core:ncpVersionRangeSelfTest :neomod-core:ncpPackageReaderSelfTest :neomod-core:ncpPackageStoreSelfTest :neomod-core:ncpDependencyResolverSelfTest :neomod-core:ncpInstalledPackagePlanSelfTest :neomod-core:ncpProfileSnapshotSelfTest :neomod-core:ncpProfileStoreSelfTest :neomod-core:ncpProfileComposerSelfTest :neomod-core:ncpProfileIdGeneratorSelfTest :neomod-core:ncpProfileRevalidatorSelfTest
+        run: gradle --no-daemon :neomod-core:selfTest :neomod-core:ncpManifestSelfTest :neomod-core:ncpVersionRangeSelfTest :neomod-core:ncpPackageReaderSelfTest :neomod-core:ncpPackageStoreSelfTest :neomod-core:ncpDependencyResolverSelfTest :neomod-core:ncpInstalledPackagePlanSelfTest :neomod-core:ncpProfileSnapshotSelfTest :neomod-core:ncpProfileStoreSelfTest :neomod-core:ncpProfileComposerSelfTest :neomod-core:ncpProfileIdGeneratorSelfTest :neomod-core:ncpProfileRevalidatorSelfTest :neomod-core:ncpActivationSnapshotBuilderSelfTest
       - name: Build debug APK
         working-directory: NeoCraft
         run: gradle --no-daemon :app:assembleDebug
