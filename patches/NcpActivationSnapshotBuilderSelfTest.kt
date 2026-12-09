@@ -90,7 +90,7 @@ fun main() {
                 check(snapshot.files.single().sha256 == snapshotTestHash(copied.readBytes()))
                 check(snapshot.files.single().packageOrder == 0)
                 val manifestLine = File(snapshot.directory, "snapshot.manifest").readLines().last()
-                check(manifestLine.startsWith("0\\tsample_mod\\t1.0.0\\tcontent/data.bin\\t"))
+                check(manifestLine.startsWith("0\tsample_mod\t1.0.0\tcontent/data.bin\t"))
                 check(File(snapshot.directory, "snapshot.manifest").isFile)
                 check(snapshot.directory.parentFile == output)
                 check(output.listFiles()!!.map { it.name } == listOf(snapshot.id))
