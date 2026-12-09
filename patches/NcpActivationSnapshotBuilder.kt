@@ -21,6 +21,7 @@ object NcpActivationSnapshotBuilder {
     data class SnapshotFile(
         val packageId: String,
         val packageVersion: String,
+        val packageOrder: Int,
         val path: String,
         val size: Long,
         val sha256: String,
@@ -47,7 +48,7 @@ object NcpActivationSnapshotBuilder {
         try {
             val result = ArrayList<SnapshotFile>()
             val seen = HashSet<String>()
-            for (installed in plan.selectedPackages) {
+            for ((packageOrder, installed) in plan.selectedPackages.withIndex()) {
                 if (installed.id != installed.manifest.id || installed.version != installed.manifest.version) {
                     fail("NCP_STORE_INVALID", "package identity differs from its manifest")
                 }
@@ -105,17 +106,19 @@ object NcpActivationSnapshotBuilder {
                     if (count != record.size || hash != record.sha256) {
                         fail("NCP_HASH_MISMATCH", "package file changed while creating activation snapshot")
                     }
-                    result += SnapshotFile(installed.id, installed.version, record.path, count, hash)
+                    result += SnapshotFile(installed.id, installed.version, packageOrder, record.path, count, hash)
                 }
             }
 
-            val manifest = result.sortedWith(compareBy<SnapshotFile> { it.packageId }
-                .thenBy { it.packageVersion }.thenBy { it.path })
+            // Preserve the resolver's dependency-first package order. Sort only
+            // paths inside each package so the manifest remains deterministic.
+            val manifest = result.sortedWith(compareBy<SnapshotFile> { it.packageOrder }
+                .thenBy { it.path })
             val manifestText = buildString {
                 append("NEOCRAFT-ACTIVATION-SNAPSHOT\t1\n")
                 for (file in manifest) {
-                    append(file.packageId).append('\t').append(file.packageVersion).append('\t')
-                        .append(file.path).append('\t').append(file.size).append('\t')
+                    append(file.packageOrder).append('\t').append(file.packageId).append('\t')
+                        .append(file.packageVersion).append('\t').append(file.path).append('\t').append(file.size).append('\t')
                         .append(file.sha256).append('\n')
                 }
             }
