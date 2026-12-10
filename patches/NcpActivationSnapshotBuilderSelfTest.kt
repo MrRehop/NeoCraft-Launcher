@@ -25,7 +25,7 @@ private fun snapshotTestPackage(
           "version":"1.0.0",
           "api":{"versionRange":">=1.0.0 <2.0.0"},
           "capabilities":[],
-          "dependencies":[],
+          "dependencies":$dependenciesJson,
           "optionalDependencies":[],
           "conflicts":[],
           "content":[],
