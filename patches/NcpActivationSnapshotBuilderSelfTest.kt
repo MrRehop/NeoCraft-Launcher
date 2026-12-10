@@ -9,12 +9,17 @@ import java.util.zip.ZipOutputStream
 private fun snapshotTestHash(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
-private fun snapshotTestPackage(root: File, payload: ByteArray): File {
+private fun snapshotTestPackage(
+    root: File,
+    payload: ByteArray,
+    id: String = "sample_mod",
+    dependenciesJson: String = "[]",
+): File {
     val manifest = """
         {
           "format":"org.neocraft.ncp",
           "formatVersion":1,
-          "id":"sample_mod",
+          "id":"$id",
           "name":"Sample",
           "publisher":"NeoCraft Tests",
           "version":"1.0.0",
@@ -89,13 +94,46 @@ fun main() {
                 check(snapshot.files.size == 1)
                 check(snapshot.files.single().sha256 == snapshotTestHash(copied.readBytes()))
                 check(snapshot.files.single().packageOrder == 0)
-                val manifestLine = File(snapshot.directory, "snapshot.manifest").readLines().last()
+                val manifestLine = File(snapshot.directory, "snapshot.manifest").readLines().last { it.isNotEmpty() }
                 check(manifestLine.startsWith("0\tsample_mod\t1.0.0\tcontent/data.bin\t"))
                 check(File(snapshot.directory, "snapshot.manifest").isFile)
                 check(snapshot.directory.parentFile == output)
                 check(output.listFiles()!!.map { it.name } == listOf(snapshot.id))
             } finally {
                 fixture.root.deleteRecursively()
+            }
+        },
+        "snapshot preserves dependency-first order across multiple packages" to {
+            val root = Files.createTempDirectory("ncp-activation-order-test-").toFile()
+            try {
+                val store = NcpPackageStore(File(root, "store"))
+                val libraryPayload = "library-payload".toByteArray(Charsets.UTF_8)
+                val rootPayload = "root-payload".toByteArray(Charsets.UTF_8)
+                val libraryArchive = snapshotTestPackage(root, libraryPayload, id = "core_lib")
+                val rootArchive = snapshotTestPackage(
+                    root, rootPayload, id = "sample_mod",
+                    dependenciesJson = """[{"id":"core_lib","versionRange":"1.0.0"}]""",
+                )
+                try {
+                    store.install(rootArchive)
+                    store.install(libraryArchive)
+                } finally {
+                    rootArchive.delete()
+                    libraryArchive.delete()
+                }
+                val plan = NcpInstalledPackagePlanResolver.resolve(
+                    store, listOf(NcpDependency("sample_mod", "1.0.0")), "1.0.0",
+                )
+                check(plan.selectedPackages.map { it.id } == listOf("core_lib", "sample_mod"))
+                val snapshot = NcpActivationSnapshotBuilder.build(plan, File(root, "snapshots"))
+                check(snapshot.files.map { it.packageId }.distinct() == listOf("core_lib", "sample_mod"))
+                check(snapshot.files.map { it.packageOrder }.distinct() == listOf(0, 1))
+                val rows = File(snapshot.directory, "snapshot.manifest").readLines().filter { it.isNotEmpty() }.drop(1)
+                check(rows.size == 2)
+                check(rows[0].startsWith("0\tcore_lib\t1.0.0\t"))
+                check(rows[1].startsWith("1\tsample_mod\t1.0.0\t"))
+            } finally {
+                root.deleteRecursively()
             }
         },
         "snapshot rejects payload changed after plan verification and removes staging" to {
