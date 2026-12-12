@@ -149,6 +149,19 @@ fun main() {
                 fixture.root.deleteRecursively()
             }
         },
+        "snapshot rejects an unlisted file added after package verification" to {
+            val fixture = newSnapshotFixture()
+            try {
+                File(fixture.sourceFile.parentFile, "unexpected.bin").writeText("unlisted")
+                expectSnapshotError("NCP_FILE_INVENTORY_MISMATCH") {
+                    NcpActivationSnapshotBuilder.build(fixture.plan, File(fixture.root, "snapshots"))
+                }
+                val output = File(fixture.root, "snapshots")
+                check(!output.exists() || output.listFiles().orEmpty().isEmpty())
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
         "snapshot rejects a symbolic link in installed package payload" to {
             val fixture = newSnapshotFixture()
             try {
