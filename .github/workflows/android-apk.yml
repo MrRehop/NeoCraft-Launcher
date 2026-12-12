@@ -149,15 +149,10 @@ jobs:
               classpath = sourceSets["test"].runtimeClasspath
               mainClass.set("org.neocraft.neomod.core.NcpActivationSnapshotBuilderSelfTestKt")
           }
-          tasks.register<JavaExec>("ncpActivationSnapshotVerifierSelfTest") {
-              dependsOn(tasks.testClasses)
-              classpath = sourceSets["test"].runtimeClasspath
-              mainClass.set("org.neocraft.neomod.core.NcpActivationSnapshotBuilderSelfTestKt")
-          }
           EOF
       - name: Run NeoMod core self-tests
         working-directory: NeoCraft
-        run: gradle --no-daemon :neomod-core:selfTest :neomod-core:ncpManifestSelfTest :neomod-core:ncpVersionRangeSelfTest :neomod-core:ncpPackageReaderSelfTest :neomod-core:ncpPackageStoreSelfTest :neomod-core:ncpDependencyResolverSelfTest :neomod-core:ncpInstalledPackagePlanSelfTest :neomod-core:ncpProfileSnapshotSelfTest :neomod-core:ncpProfileStoreSelfTest :neomod-core:ncpProfileComposerSelfTest :neomod-core:ncpProfileIdGeneratorSelfTest :neomod-core:ncpProfileRevalidatorSelfTest :neomod-core:ncpActivationSnapshotBuilderSelfTest :neomod-core:ncpActivationSnapshotVerifierSelfTest
+        run: gradle --no-daemon :neomod-core:selfTest :neomod-core:ncpManifestSelfTest :neomod-core:ncpVersionRangeSelfTest :neomod-core:ncpPackageReaderSelfTest :neomod-core:ncpPackageStoreSelfTest :neomod-core:ncpDependencyResolverSelfTest :neomod-core:ncpInstalledPackagePlanSelfTest :neomod-core:ncpProfileSnapshotSelfTest :neomod-core:ncpProfileStoreSelfTest :neomod-core:ncpProfileComposerSelfTest :neomod-core:ncpProfileIdGeneratorSelfTest :neomod-core:ncpProfileRevalidatorSelfTest :neomod-core:ncpActivationSnapshotBuilderSelfTest
       - name: Build debug APK
         working-directory: NeoCraft
         run: gradle --no-daemon :app:assembleDebug
