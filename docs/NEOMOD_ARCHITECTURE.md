@@ -262,3 +262,14 @@ The package store serializes its own operations, while the profile store has a s
 Use the existing `NcpValidationException(code, message)` convention. Preserve specific existing codes where applicable (`NCP_PATH_UNSAFE`, `NCP_HASH_MISMATCH`, `NCP_FILE_INVENTORY_MISMATCH`, `NCP_STORE_INVALID`); add a dedicated snapshot I/O/publication code only if the implementation needs to distinguish it. Failed attempts must leave no published destination.
 
 This is an implementation contract, not a claim that `NcpActivationSnapshotBuilder` exists. CI wiring and adversarial self-tests remain required before the component can be treated as implemented.
+
+## 18. Activation snapshot implementation and independent verification (2026-12-12)
+
+The PR branch now contains `NcpActivationSnapshotBuilder`. It accepts a resolved `NcpInstalledPackagePlan`, copies only the plan's installed package files into a unique staging directory, rejects symlinks and package-tree inventory drift, rechecks byte counts and SHA-256 while streaming, writes a deterministic tab-separated manifest with the resolver's dependency-first package order, and publishes only by an atomic same-filesystem move. It fails closed if atomic publication is unavailable. A successful build remains a data-integrity result only; it is not Minecraft activation.
+
+The branch also adds `NcpActivationSnapshotVerifier` as an independent read-back boundary. It reparses the published manifest, checks header/record shape, package IDs and versions, nondecreasing dependency order, canonical relative paths, duplicate records, exact on-disk file inventory, regular-file/no-symlink constraints, and each payload's actual byte count and SHA-256. It compares parsed records with the immutable snapshot metadata returned by the builder. The verifier does not execute or activate package content.
+
+Four verifier cases were added to the existing snapshot self-test: accept an intact snapshot; reject changed payload bytes; reject an unlisted file; reject traversal in the manifest. These checks are wired into the existing `ncpActivationSnapshotBuilderSelfTest` CI task. GitHub Actions run [#48988019958](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/48988019958) was in progress when this section was written; the verifier must not be considered CI-verified until that run completes successfully.
+
+The verifier is not yet wired to an Android UI or runtime consumer. No Minecraft runtime adapter, NCP content activation, build compatibility approval, or Offline/LAN implementation is implied.
+
