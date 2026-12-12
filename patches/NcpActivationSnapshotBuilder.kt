@@ -6,6 +6,9 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.FileVisitResult
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
@@ -57,6 +60,7 @@ object NcpActivationSnapshotBuilder {
                     !Files.isDirectory(sourceRoot, LinkOption.NOFOLLOW_LINKS)) {
                     fail("NCP_STORE_INVALID", "package directory is not a regular directory")
                 }
+                verifyPackageTree(sourceRoot, installed.files.map { it.path }.toSet() + "manifest.json")
                 val packageTarget = staging.resolve(installed.id).resolve(installed.version)
                 Files.createDirectories(packageTarget)
 
@@ -137,6 +141,37 @@ object NcpActivationSnapshotBuilder {
             throw NcpValidationException("NCP_SNAPSHOT_IO", error.message ?: "snapshot I/O failed")
         } finally {
             if (!published) deleteTree(staging)
+        }
+    }
+
+    /**
+     * Rejects package-tree drift relative to the installed manifest inventory.
+     * Empty directories are tolerated; every file must be either manifest.json
+     * or a listed, verified payload file. The walk does not follow symlinks.
+     */
+    private fun verifyPackageTree(sourceRoot: Path, expectedFiles: Set<String>) {
+        val actualFiles = LinkedHashSet<String>()
+        Files.walkFileTree(sourceRoot, object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+                if (Files.isSymbolicLink(dir) || !attrs.isDirectory) {
+                    fail("NCP_STORE_INVALID", "unsafe directory in installed package")
+                }
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                if (Files.isSymbolicLink(file) || !attrs.isRegularFile) {
+                    fail("NCP_STORE_INVALID", "non-regular file in installed package")
+                }
+                val relative = sourceRoot.relativize(file).joinToString("/") { it.toString() }
+                if (!actualFiles.add(relative)) {
+                    fail("NCP_FILE_INVENTORY_MISMATCH", "duplicate installed package path")
+                }
+                return FileVisitResult.CONTINUE
+            }
+        })
+        if (actualFiles != expectedFiles) {
+            fail("NCP_FILE_INVENTORY_MISMATCH", "installed package tree differs from verified inventory")
         }
     }
 
