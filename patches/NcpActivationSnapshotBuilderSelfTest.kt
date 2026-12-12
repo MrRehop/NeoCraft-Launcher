@@ -176,6 +176,47 @@ fun main() {
                 fixture.root.deleteRecursively()
             }
         },
+
+        "snapshot verifier accepts an intact published snapshot" to {
+            val fixture = newSnapshotFixture()
+            try {
+                val snapshot = NcpActivationSnapshotBuilder.build(fixture.plan, File(fixture.root, "snapshots"))
+                NcpActivationSnapshotVerifier.verify(snapshot)
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
+        "snapshot verifier rejects changed payload bytes" to {
+            val fixture = newSnapshotFixture()
+            try {
+                val snapshot = NcpActivationSnapshotBuilder.build(fixture.plan, File(fixture.root, "snapshots"))
+                File(snapshot.directory, "sample_mod/1.0.0/content/data.bin").writeText("changed")
+                expectSnapshotError("NCP_HASH_MISMATCH") { NcpActivationSnapshotVerifier.verify(snapshot) }
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
+        "snapshot verifier rejects unlisted files" to {
+            val fixture = newSnapshotFixture()
+            try {
+                val snapshot = NcpActivationSnapshotBuilder.build(fixture.plan, File(fixture.root, "snapshots"))
+                File(snapshot.directory, "unexpected.bin").writeText("extra")
+                expectSnapshotError("NCP_FILE_INVENTORY_MISMATCH") { NcpActivationSnapshotVerifier.verify(snapshot) }
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
+        "snapshot verifier rejects traversal in manifest" to {
+            val fixture = newSnapshotFixture()
+            try {
+                val snapshot = NcpActivationSnapshotBuilder.build(fixture.plan, File(fixture.root, "snapshots"))
+                val manifest = File(snapshot.directory, "snapshot.manifest")
+                manifest.writeText(manifest.readText().replace("content/data.bin", "content/../escape.bin"))
+                expectSnapshotError("NCP_PATH_UNSAFE") { NcpActivationSnapshotVerifier.verify(snapshot) }
+            } finally {
+                fixture.root.deleteRecursively()
+            }
+        },
     )
     tests.forEach { (name, testCase) ->
         testCase()
