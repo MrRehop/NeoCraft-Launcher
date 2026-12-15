@@ -22,8 +22,8 @@ fun main() {
     val first = NcpActivationSnapshotDescriptorCodec.canonicalBytes(valid)
     val second = NcpActivationSnapshotDescriptorCodec.canonicalBytes(valid.copy())
     check(first.contentEquals(second)) { "canonical bytes must be deterministic" }
-    check(first.toString(Charsets.UTF_8).contains("0\\tcore_lib\\t1.0.0"))
-    check(first.toString(Charsets.UTF_8).contains("1\\tsample_mod\\t2.1.0"))
+    check(first.toString(Charsets.UTF_8).contains("0\tcore_lib\t1.0.0"))
+    check(first.toString(Charsets.UTF_8).contains("1\tsample_mod\t2.1.0"))
     check(runCatching {
         NcpActivationSnapshotDescriptorCodec.validate(valid.copy(packages = valid.packages.reversed()))
     }.exceptionOrNull() is NcpValidationException)
