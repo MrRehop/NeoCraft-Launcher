@@ -52,14 +52,14 @@ object NcpActivationSnapshotDescriptorCodec {
     fun canonicalBytes(value: NcpActivationSnapshotDescriptor): ByteArray {
         validate(value)
         val text = buildString {
-            append("NEOCRAFT-ACTIVATION-DESCRIPTOR\\t1\\n")
-            append(value.snapshotId).append('\\t').append(value.profileId).append('\\n')
-            append(value.gameBuild.packageName).append('\\t').append(value.gameBuild.versionCode)
-                .append('\\t').append(value.gameBuild.apkSha256).append('\\n')
-            append(value.neoModApiVersion).append('\\t').append(value.manifestSha256).append('\\n')
-            append(value.createdAtEpochMillis).append('\\n')
-            value.packages.forEach { append(it.order).append('\\t').append(it.id)
-                .append('\\t').append(it.version).append('\\n') }
+            append("NEOCRAFT-ACTIVATION-DESCRIPTOR\t1\n")
+            append(value.snapshotId).append('\t').append(value.profileId).append('\n')
+            append(value.gameBuild.packageName).append('\t').append(value.gameBuild.versionCode)
+                .append('\t').append(value.gameBuild.apkSha256).append('\n')
+            append(value.neoModApiVersion).append('\t').append(value.manifestSha256).append('\n')
+            append(value.createdAtEpochMillis).append('\n')
+            value.packages.forEach { append(it.order).append('\t').append(it.id)
+                .append('\t').append(it.version).append('\n') }
         }
         return text.toByteArray(StandardCharsets.UTF_8)
     }
