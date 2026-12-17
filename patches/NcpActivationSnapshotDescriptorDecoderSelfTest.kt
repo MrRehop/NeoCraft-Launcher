@@ -49,7 +49,7 @@ fun main() {
         NcpActivationSnapshotDescriptorDecoder.decode(overflowRows.joinToString("\n").toByteArray(Charsets.UTF_8))
     }.isFailure) { "overflow timestamp must be rejected" }
 
-    val noPackageRows = text.split('\n').dropLast(2).toMutableList().apply { add("") }
+    val noPackageRows = text.split('\n').dropLast(3).toMutableList().apply { add("") }
     check(runCatching {
         NcpActivationSnapshotDescriptorDecoder.decode(noPackageRows.joinToString("\n").toByteArray(Charsets.UTF_8))
     }.isFailure) { "descriptor without package rows must be rejected" }
