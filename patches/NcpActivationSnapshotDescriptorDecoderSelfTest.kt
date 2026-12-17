@@ -26,32 +26,32 @@ fun main() {
     // Additional strictness cases: line endings, field counts, decimal canonicality and overflow.
     val text = bytes.toString(Charsets.UTF_8)
     check(runCatching {
-        NcpActivationSnapshotDescriptorDecoder.decode(text.replace("\\n", "\\r\\n").toByteArray(Charsets.UTF_8))
+        NcpActivationSnapshotDescriptorDecoder.decode(text.replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
     }.isFailure) { "CRLF must be rejected" }
 
     val extraField = text.replaceFirst(
-        "com.mojang.minecraftpe\\t1\\t",
-        "com.mojang.minecraftpe\\t1\\t" + "a".repeat(64) + "\\textra",
+        "com.mojang.minecraftpe\t1\t",
+        "com.mojang.minecraftpe\t1\t" + "a".repeat(64) + "\textra",
     )
     check(runCatching {
         NcpActivationSnapshotDescriptorDecoder.decode(extraField.toByteArray(Charsets.UTF_8))
     }.isFailure) { "extra game identity field must be rejected" }
 
-    val rows = text.split('\\n').toMutableList()
+    val rows = text.split('\n').toMutableList()
     rows[4] = "01"
     check(runCatching {
-        NcpActivationSnapshotDescriptorDecoder.decode(rows.joinToString("\\n").toByteArray(Charsets.UTF_8))
+        NcpActivationSnapshotDescriptorDecoder.decode(rows.joinToString("\n").toByteArray(Charsets.UTF_8))
     }.isFailure) { "leading-zero timestamp must be rejected" }
 
-    val overflowRows = text.split('\\n').toMutableList()
+    val overflowRows = text.split('\n').toMutableList()
     overflowRows[4] = "9223372036854775808"
     check(runCatching {
-        NcpActivationSnapshotDescriptorDecoder.decode(overflowRows.joinToString("\\n").toByteArray(Charsets.UTF_8))
+        NcpActivationSnapshotDescriptorDecoder.decode(overflowRows.joinToString("\n").toByteArray(Charsets.UTF_8))
     }.isFailure) { "overflow timestamp must be rejected" }
 
-    val noPackageRows = text.split('\\n').dropLast(2).toMutableList().apply { add("") }
+    val noPackageRows = text.split('\n').dropLast(2).toMutableList().apply { add("") }
     check(runCatching {
-        NcpActivationSnapshotDescriptorDecoder.decode(noPackageRows.joinToString("\\n").toByteArray(Charsets.UTF_8))
+        NcpActivationSnapshotDescriptorDecoder.decode(noPackageRows.joinToString("\n").toByteArray(Charsets.UTF_8))
     }.isFailure) { "descriptor without package rows must be rejected" }
 
     println("NCP ACTIVATION DESCRIPTOR DECODER RESULT: 11/11 tests passed")
