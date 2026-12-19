@@ -83,3 +83,10 @@ This descriptor does not execute JavaScript, DEX, native libraries, or arbitrary
 ## Current candidate game identity
 
 Minecraft PE Patched 1.26.13.1 remains unreviewed. Existing archived evidence records package `com.mojang.minecraftpe`, a candidate manifest versionCode, and a signer fingerprint previously observed on the device. The user-facing number `792601301` is not confirmed as Android versionCode. Do not add this candidate to `ReviewedGameBuilds` until installed PackageManager identity and signing certificate are freshly collected and a harmless version-specific compatibility probe passes.
+
+
+## Android Keystore authenticator — first implementation
+
+`patches/AndroidActivationDescriptorAuthenticator.kt` now provides an Android-module HMAC-SHA-256 primitive backed by the `AndroidKeyStore` provider. Key creation is explicit and refuses to overwrite an existing alias. `authenticate()` requires an existing key and never creates a replacement; a missing key fails closed. `verify()` rejects empty descriptor bytes and tags with a length other than 32 bytes, then compares the computed tag with `MessageDigest.isEqual`. Key deletion is exposed as an explicit destructive operation.
+
+The Android APK workflow copies this source into `android-integration` so the normal Android build compiles it. This is not yet a persistence layer: canonical descriptor bytes and HMAC tags are not stored by this class. Android instrumentation tests, process-restart tests, device validation, and authenticated descriptor storage remain pending. A successful compile would establish API integration only, not hardware-backed key protection or runtime security.
