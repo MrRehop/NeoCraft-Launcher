@@ -27,6 +27,26 @@ A future gate must fail closed and perform these checks in one controlled operat
 
 Any I/O error, parse error, digest mismatch, profile mismatch, unsupported API, missing compatibility record, or uncertain game identity must stop the operation. No partial activation is permitted.
 
+## Descriptor-to-snapshot comparison rules
+
+The snapshot manifest is file-oriented: one package can contribute multiple file rows. The descriptor is package-oriented: one record per package with a contiguous package order. A future verifier must therefore derive the package list from the verified manifest rather than compare descriptor entries one-to-one with manifest rows.
+
+- Group verified manifest rows by the pair `(packageId, packageVersion)`.
+- Require every row for one package to carry the same package-order value.
+- Require package-order values to be exactly `0..packageCount-1`, with no gaps.
+- Derive one package identity per group, ordered by package-order value.
+- Compare that derived sequence exactly with descriptor `(id, version, order)` entries.
+- Reject a package ID appearing with multiple versions in one snapshot unless the package format explicitly defines and validates that case. NCP v1 activation should treat it as invalid.
+- Do not trust the in-memory `Snapshot.files` list alone; use the records parsed by the independent snapshot verifier.
+
+This avoids a common integration error: treating each file row as a separate package or silently accepting inconsistent order values within one package.
+
+## Installed game identity: unresolved field semantics
+
+The current descriptor carries a singular `gameBuild.apkSha256` value. Before implementing the Android-side verifier, the project must define exactly which bytes this digest represents. The existing device evidence mentions a `base.apk` digest, but that does not by itself establish whether the installed package is a single APK or a split-APK installation.
+
+Do not silently alternate between hashing the downloaded archive, the base APK, every split APK, or a reconstructed APK. The implementation must choose and version one canonical identity rule, document how Android supplies the relevant paths, and add tests for missing/unreadable APK paths. Until that rule is settled, a game identity comparison must fail closed rather than claim an exact match. The signing-certificate fingerprint should also be considered as a separate identity field; it must not be substituted for the APK content digest.
+
 ## Authentication and freshness
 
 If descriptor authenticity is later required, implement it in the Android module using Android Keystore-backed MAC/signature material. Define key creation, key invalidation, backup/restore behavior, format versioning, and tamper handling before enabling it. A MAC protects integrity/authenticity under its key assumptions; it does not establish game compatibility or prevent stale-but-valid descriptors from being replayed.
@@ -48,7 +68,11 @@ The adapter contract remains undefined until a legitimate, build-specific game i
 - Descriptor/snapshot ID mismatch.
 - Manifest digest mismatch.
 - Missing, extra, reordered, or version-mismatched package records.
+- Multiple file rows belonging to one package derive exactly one descriptor entry.
+- Inconsistent order values within one package are rejected.
+- Package IDs repeated with different versions are rejected for NCP v1 activation.
 - Current game package, versionCode, and APK digest mismatch.
+- Missing/unreadable installed APK path and ambiguous split-APK identity fail closed.
 - Stale profile or changed dependency resolution.
 - Missing or unsupported runtime-compatibility record.
 - Malformed, oversized, non-canonical, or tampered descriptor.
