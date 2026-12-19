@@ -61,7 +61,9 @@ class AndroidActivationDescriptorAuthenticator(
 
     /** Explicit destructive operation; callers must rebuild descriptors after key deletion. */
     @Synchronized
-    fun deleteKey(): Boolean = loadKeyStore().deleteEntry(alias)
+    fun deleteKey() {
+        loadKeyStore().deleteEntry(alias)
+    }
 
     @Synchronized
     fun hasKey(): Boolean = loadKeyStore().containsAlias(alias)
