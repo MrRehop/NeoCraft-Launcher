@@ -79,6 +79,7 @@ jobs:
           cp patches/NcpActivationSnapshotBuilderSelfTest.kt NeoCraft/neomod-core/src/test/kotlin/org/neocraft/neomod/core/NcpActivationSnapshotBuilderSelfTest.kt
           cp patches/NcpProfileIdGeneratorSelfTest.kt NeoCraft/neomod-core/src/test/kotlin/org/neocraft/neomod/core/NcpProfileIdGeneratorSelfTest.kt
           cp patches/AndroidGameDiscovery-artifact-digests.kt NeoCraft/android-integration/src/main/kotlin/org/neocraft/neomod/android/AndroidGameDiscovery.kt
+          cp patches/AndroidActivationDescriptorAuthenticator.kt NeoCraft/android-integration/src/main/kotlin/org/neocraft/neomod/android/AndroidActivationDescriptorAuthenticator.kt
           cp patches/MainActivity-diagnostics.kt NeoCraft/app/src/main/java/org/neocraft/launcher/MainActivity.kt
       - name: Set up JDK 17
         uses: actions/setup-java@v4
