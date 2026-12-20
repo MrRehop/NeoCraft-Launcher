@@ -82,3 +82,18 @@ The adapter contract remains undefined until a legitimate, build-specific game i
 ## Current project decision
 
 Minecraft PE Patched 1.26.13.1 remains an unreviewed candidate. Static DEX/ELF inspection has not identified a supported NeoMod loader interface. Keep runtime activation disabled and keep the reviewed-build allow-list empty. Offline/LAN is a separate unfinished workstream; cloud PlayFab lobby linkage and Android local discovery must not be represented as proof of compatible LAN hosting.
+
+
+## Canonical Android game identity v1 decision
+
+For the first Android activation-gate implementation, define `gameBuild.apkSha256` as the lowercase SHA-256 of the installed package's `ApplicationInfo.sourceDir` file (the installed `base.apk`), read at gate time. It is not the digest of a downloaded archive, an APK bundle, a reconstructed package, or the signing certificate. The certificate fingerprint remains a separate identity attribute and must not be substituted for this digest.
+
+The v1 identity tuple is therefore:
+
+- exact package name `com.mojang.minecraftpe`;
+- Android PackageManager `longVersionCode` (serialized in the existing positive `versionCode` field);
+- SHA-256 of the installed `base.apk` at `ApplicationInfo.sourceDir`.
+
+**Split-install limitation:** this tuple does not identify the contents of configuration or feature split APKs. Until the identity model is extended and versioned to include a deterministic inventory of every installed APK path and digest, the gate must reject an installation for which `ApplicationInfo.splitSourceDirs` is non-empty. It must also fail closed if `sourceDir` is missing, unreadable, not a regular file, or changes while being hashed. Do not silently hash only `base.apk` for a split installation and call the whole installed package identity verified.
+
+The Android implementation must obtain paths from the current PackageManager result at gate time, canonicalize and validate each path, and stream the file into SHA-256 without loading the whole APK into memory. Tests must cover missing paths, I/O failure, split-install rejection, and a digest mismatch. A future identity format that includes splits must use an explicit format/version change; it must not reinterpret existing v1 digests.
