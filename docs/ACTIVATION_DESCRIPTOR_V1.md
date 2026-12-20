@@ -1,8 +1,8 @@
 # NeoMod Activation Descriptor v1
 
-Status: **platform-neutral data model, canonical encoder, and strict decoder are implemented in the patch layer; Android Keystore authentication and persistent storage are not implemented.** This descriptor is not an activation grant.
+Status: **platform-neutral data model, canonical encoder, and strict decoder are implemented; an Android Keystore HMAC authenticator is present in the Android integration patch and is compiled by the APK workflow. Authenticated descriptor persistence and Android instrumentation tests are not implemented.** This descriptor is not an activation grant.
 
-Last reviewed: 2026-12-18
+Last reviewed: 2026-12-20
 
 ## Purpose and trust boundary
 
@@ -43,9 +43,9 @@ The current codec rejects duplicate package IDs, gaps or reordered indexes, malf
 
 Do not authenticate the descriptor with a plain hash stored beside it: an attacker able to replace both can recompute both.
 
-The planned Android implementation is an app-scoped Android Keystore HMAC-SHA-256 key, generated on first use and never exported. Store canonical descriptor bytes and the HMAC tag in app-private no-backup storage. If the key is missing or unavailable after restore, reject the descriptor and rebuild the snapshot; never silently accept unauthenticated metadata.
+The Android patch implementation is an app-scoped Android Keystore HMAC-SHA-256 primitive. `AndroidActivationDescriptorAuthenticator.kt` explicitly creates a non-exported Keystore key, refuses to overwrite an existing alias, authenticates canonical descriptor bytes, verifies tags with `MessageDigest.isEqual`, and fails closed when the key is missing. It does not silently create a replacement key. Canonical descriptor bytes and the HMAC tag are not yet persisted in app-private no-backup storage. If the key is missing or unavailable after restore, the future persistence layer must reject the descriptor and rebuild the snapshot; it must never silently accept unauthenticated metadata.
 
-The patch build configuration for `android-integration` currently specifies `minSdk = 26`. The selected HMAC-SHA256 KeyGenParameterSpec flow is documented by Android, but actual key generation, persistence, key-loss handling, and instrumentation tests remain pending.
+The patch build configuration for `android-integration` specifies `minSdk = 26`. The Authenticator source is copied into the Android module by the APK workflow. Run #338 (commit `60f8fcc`) completed successfully, including `:app:assembleDebug`, so source compilation in that build is confirmed. Actual key generation on a device, persistent descriptor/tag storage, key-loss handling tests, and Android instrumentation tests remain pending. A successful compile does not prove hardware-backed key protection.
 
 The HMAC would prove only that this app installation authenticated the descriptor while holding its Keystore key. It would not prove who published an NCP package. Publisher authenticity requires a separate publisher-key trust and signature policy.
 
