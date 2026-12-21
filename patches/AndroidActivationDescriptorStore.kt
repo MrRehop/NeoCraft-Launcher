@@ -26,12 +26,7 @@ class AndroidActivationDescriptorStore(
     init {
         require(noBackupDirectory.isDirectory || noBackupDirectory.mkdirs()) {
             "Unable to create NeoCraft no-backup directory"
-        }
-        require(noBackupDirectory.canonicalFile == noBackupDirectory.absoluteFile.canonicalFile) {
-            "Invalid storage directory"
-        }
         file = AtomicFile(File(noBackupDirectory, FILE_NAME))
-    }
 
     /** Authenticates before writing and commits the complete envelope atomically. */
     @Synchronized
@@ -39,24 +34,20 @@ class AndroidActivationDescriptorStore(
         val bytes = NcpActivationSnapshotDescriptorCodec.canonicalBytes(descriptor)
         require(bytes.isNotEmpty() && bytes.size <= MAX_DESCRIPTOR_BYTES) {
             "Descriptor size outside storage bounds"
-        }
         val tag = authenticator.authenticate(bytes)
         val output = file.startWrite()
         try {
-            DataOutputStream(output).use { stream ->
-                stream.writeInt(MAGIC)
-                stream.writeInt(bytes.size)
-                stream.write(bytes)
-                stream.writeInt(tag.size)
-                stream.write(tag)
-                stream.flush()
-            }
+            val stream = DataOutputStream(output)
+            stream.writeInt(MAGIC)
+            stream.writeInt(bytes.size)
+            stream.write(bytes)
+            stream.writeInt(tag.size)
+            stream.write(tag)
+            stream.flush()
             file.finishWrite(output)
-        } catch (error: Throwable) {
+            file.finishWrite(output)
             file.failWrite(output)
             throw error
-        }
-    }
 
     /**
      * Returns null only when no descriptor exists. Corruption, invalid HMAC,
@@ -78,19 +69,14 @@ class AndroidActivationDescriptorStore(
             if (stream.read() != -1) throw IOException("Trailing activation descriptor data")
             if (!authenticator.verify(bytes, tag)) throw SecurityException("Activation descriptor authentication failed")
             return NcpActivationSnapshotDescriptorDecoder.decode(bytes)
-        }
-    }
 
     /** Explicitly removes the stored descriptor; does not delete or rotate the Keystore key. */
     @Synchronized
     fun delete() {
         file.delete()
-    }
 
     companion object {
         private const val FILE_NAME = "activation-descriptor-v1.bin"
         private const val MAGIC = 0x4E434431 // NCD1
         private const val MAX_DESCRIPTOR_BYTES = 64 * 1024
         private const val HMAC_BYTES = 32
-    }
-}
