@@ -1,6 +1,6 @@
 # NeoMod Activation Descriptor v1
 
-Status: **platform-neutral data model, canonical encoder, and strict decoder are implemented; an Android Keystore HMAC authenticator is present in the Android integration patch and is compiled by the APK workflow. Authenticated descriptor persistence and Android instrumentation tests are not implemented.** This descriptor is not an activation grant.
+Status: **platform-neutral data model, canonical encoder, and strict decoder are implemented; an Android Keystore HMAC authenticator and an AtomicFile-backed authenticated descriptor store are present in the Android integration patch. The store has been added to the APK workflow; compilation and runtime tests for this new store are pending.** This descriptor is not an activation grant.
 
 Last reviewed: 2026-12-20
 
@@ -90,3 +90,10 @@ Minecraft PE Patched 1.26.13.1 remains unreviewed. Existing archived evidence re
 `patches/AndroidActivationDescriptorAuthenticator.kt` now provides an Android-module HMAC-SHA-256 primitive backed by the `AndroidKeyStore` provider. Key creation is explicit and refuses to overwrite an existing alias. `authenticate()` requires an existing key and never creates a replacement; a missing key fails closed. `verify()` rejects empty descriptor bytes and tags with a length other than 32 bytes, then compares the computed tag with `MessageDigest.isEqual`. Key deletion is exposed as an explicit destructive operation.
 
 The Android APK workflow copies this source into `android-integration` so the normal Android build compiles it. This is not yet a persistence layer: canonical descriptor bytes and HMAC tags are not stored by this class. Android instrumentation tests, process-restart tests, device validation, and authenticated descriptor storage remain pending. A successful compile would establish API integration only, not hardware-backed key protection or runtime security.
+
+
+## Authenticated descriptor store — first implementation (2026-12-21)
+
+`patches/AndroidActivationDescriptorStore.kt` stores the canonical descriptor bytes and 32-byte HMAC tag together in one bounded envelope using Android `AtomicFile`. The caller must pass a dedicated directory under `Context.noBackupFilesDir`. `save()` requires an existing Keystore key and commits the envelope through `finishWrite`; `load()` checks envelope magic, descriptor/tag lengths, rejects trailing bytes, verifies HMAC before decoding, and returns null only when neither base nor backup file exists. Missing Keystore keys and authentication failures fail closed. `delete()` removes the descriptor file only and does not delete the Keystore key.
+
+The Android APK workflow copies the store into `android-integration`, so the next CI run will check compilation. Android instrumentation tests, process-restart/device validation, corruption tests, and a caller integration that supplies the no-backup directory remain pending. The store is not yet used by a runtime activation path.
