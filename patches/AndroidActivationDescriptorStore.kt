@@ -7,6 +7,7 @@ import org.neocraft.neomod.core.NcpActivationSnapshotDescriptorDecoder
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
 
 /**
@@ -58,8 +59,12 @@ class AndroidActivationDescriptorStore(
      */
     @Synchronized
     fun load(): NcpActivationSnapshotDescriptor? {
-        if (!file.baseFile.exists() && !file.backupFile.exists()) return null
-        DataInputStream(file.openRead()).use { stream ->
+        val input = try {
+            file.openRead() // AtomicFile restores a valid backup after an interrupted write.
+        } catch (_: FileNotFoundException) {
+            return null
+        }
+        DataInputStream(input).use { stream ->
             if (stream.readInt() != MAGIC) throw IOException("Unknown activation descriptor envelope")
             val length = stream.readInt()
             if (length !in 1..MAX_DESCRIPTOR_BYTES) throw IOException("Descriptor length outside bounds")
