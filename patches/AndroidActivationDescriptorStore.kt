@@ -14,6 +14,9 @@ import java.io.IOException
  * Atomic, app-private persistence for an authenticated activation descriptor.
  * Pass a dedicated directory located under Context.noBackupFilesDir.
  * Descriptor bytes and HMAC are stored in one bounded envelope.
+ *
+ * A process-wide lock serializes all instances in this process. This class does
+ * not provide cross-process file locking; callers must keep access in one process.
  */
 class AndroidActivationDescriptorStore(
     noBackupDirectory: File,
@@ -30,8 +33,7 @@ class AndroidActivationDescriptorStore(
     }
 
     /** Authenticates before writing and atomically commits the complete envelope. */
-    @Synchronized
-    fun save(descriptor: NcpActivationSnapshotDescriptor) {
+    fun save(descriptor: NcpActivationSnapshotDescriptor) = withProcessLock {
         val bytes = NcpActivationSnapshotDescriptorCodec.canonicalBytes(descriptor)
         require(bytes.isNotEmpty() && bytes.size <= MAX_DESCRIPTOR_BYTES) {
             "Descriptor size outside storage bounds"
@@ -57,12 +59,11 @@ class AndroidActivationDescriptorStore(
      * Returns null only when no descriptor exists. Corruption, invalid HMAC,
      * missing Keystore key, or non-canonical content throws and fails closed.
      */
-    @Synchronized
-    fun load(): NcpActivationSnapshotDescriptor? {
+    fun load(): NcpActivationSnapshotDescriptor? = withProcessLock {
         val input = try {
             file.openRead() // AtomicFile restores a valid backup after an interrupted write.
         } catch (_: FileNotFoundException) {
-            return null
+            return@withProcessLock null
         }
         DataInputStream(input).use { stream ->
             if (stream.readInt() != MAGIC) throw IOException("Unknown activation descriptor envelope")
@@ -78,17 +79,20 @@ class AndroidActivationDescriptorStore(
             if (!authenticator.verify(bytes, tag)) {
                 throw SecurityException("Activation descriptor authentication failed")
             }
-            return NcpActivationSnapshotDescriptorDecoder.decode(bytes)
+            NcpActivationSnapshotDescriptorDecoder.decode(bytes)
         }
     }
 
     /** Removes only the stored descriptor; the Keystore key remains untouched. */
-    @Synchronized
-    fun delete() {
+    fun delete() = withProcessLock {
         file.delete()
     }
 
+    private inline fun <T> withProcessLock(block: () -> T): T =
+        synchronized(PROCESS_LOCK, block)
+
     companion object {
+        private val PROCESS_LOCK = Any()
         private const val FILE_NAME = "activation-descriptor-v1.bin"
         private const val MAGIC = 0x4E434431 // NCD1
         private const val MAX_DESCRIPTOR_BYTES = 64 * 1024
