@@ -1,5 +1,15 @@
 # Android device testing
 
+## Newest verified CI artifact (checked 2026-12-23)
+
+GitHub Actions run [#339](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/50639198510) completed successfully for branch `feature/ncp-package-reader`, head commit `44bc900371fa6f9dedd911a2a616eefb4c7d1390`. The `build-debug-apk` job completed NeoMod core self-tests, `:app:assembleDebug`, and artifact upload.
+
+The uploaded artifact is [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/50639198510/artifacts/17371621548), 983,806 bytes. GitHub reports artifact ZIP SHA-256 `d38b41283395a54c23ea9b03fa1fa928150c5acefda470115c84c37792fe9d41`; it expires 2027-03-20 14:44:25 UTC. This is the artifact ZIP digest, not the extracted APK digest. The APK was not downloaded and independently re-hashed in this check.
+
+The job explicitly applies several source changes after checkout, including shared JSON parser resource limits, an Android module dependency fix, and a reviewed build registry/launcher UI patch. Therefore run #339 proves that this workflow can assemble an APK from its checkout plus those workflow-applied changes; it does **not** prove that a plain checkout of the branch builds identically without the workflow patch steps. These steps should be moved into tracked source files or replaced by a reproducible, versioned build input before claiming a clean checkout is independently buildable.
+
+This run confirms CI compilation and packaging only. It does not confirm installation on Samsung SM-A225F, launch behavior on that device, NeoMod activation, or offline/LAN multiplayer. The artifact link is time-limited by GitHub and is not a permanent release.
+
 ## Latest branch-head CI build (checked 2026-12-06)
 
 The current branch head `3a333f8314d0e86f350e1141b898299e84546887` was built successfully by [run #293](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/47608030076). The single `build-debug-apk` job completed all steps, including NeoMod core self-tests, Android `:app:assembleDebug`, and artifact upload. The exact self-test count is not exposed in the returned job summary.
