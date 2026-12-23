@@ -1,8 +1,8 @@
 # NeoMod Activation Descriptor v1
 
-Status: **platform-neutral data model, canonical encoder, and strict decoder are implemented; an Android Keystore HMAC authenticator and an AtomicFile-backed authenticated descriptor store are present in the Android integration patch. The store has been added to the APK workflow; compilation and runtime tests for this new store are pending.** This descriptor is not an activation grant.
+Status: **platform-neutral data model, canonical encoder, and strict decoder are implemented; the Android Keystore HMAC authenticator and AtomicFile-backed authenticated descriptor store are included in the Android integration patch and were compiled successfully by CI Run #346 (`:app:assembleDebug`). Runtime and instrumentation tests for Keystore and store behavior remain pending.** This descriptor is not an activation grant.
 
-Last reviewed: 2026-12-20
+Last reviewed: 2026-12-23
 
 ## Purpose and trust boundary
 
@@ -96,4 +96,4 @@ The Android APK workflow copies this source into `android-integration` so the no
 
 `patches/AndroidActivationDescriptorStore.kt` stores the canonical descriptor bytes and 32-byte HMAC tag together in one bounded envelope using Android `AtomicFile`. The caller must pass a dedicated directory under `Context.noBackupFilesDir`. `save()` requires an existing Keystore key and commits the envelope through `finishWrite`; `load()` checks envelope magic, descriptor/tag lengths, rejects trailing bytes, verifies HMAC before decoding, and returns null only when neither base nor backup file exists. Missing Keystore keys and authentication failures fail closed. `delete()` removes the descriptor file only and does not delete the Keystore key.
 
-The Android APK workflow copies the store into `android-integration`, so the next CI run will check compilation. Android instrumentation tests, process-restart/device validation, corruption tests, and a caller integration that supplies the no-backup directory remain pending. The store is not yet used by a runtime activation path. Access to the same store file is serialized across `AndroidActivationDescriptorStore` instances within one app process using a shared process lock. Cross-process access is not supported; the integration must keep this store single-process. This lock does not replace `AtomicFile` crash-safe commit handling.
+The Android APK workflow copies the store into `android-integration`. CI Run #346 (commit `2c7c17ed60fdf533652ec2216a9cb7b60f517b8d`) completed successfully on 2026-12-22, including the Android `:app:assembleDebug` step; this confirms source compilation in that build only. Android instrumentation tests, process-restart/device validation, corruption tests, and a caller integration that supplies the no-backup directory remain pending. The store is not yet used by a runtime activation path. Access to the same store file is serialized across `AndroidActivationDescriptorStore` instances within one app process using a shared process lock. Cross-process access is not supported; the integration must keep this store single-process. This lock does not replace `AtomicFile` crash-safe commit handling.
