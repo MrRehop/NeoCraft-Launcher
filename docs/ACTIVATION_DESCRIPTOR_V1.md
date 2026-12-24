@@ -39,15 +39,15 @@ Version 1 encodes, in order:
 
 The current codec rejects duplicate package IDs, gaps or reordered indexes, malformed hashes, invalid identifiers/versions, negative timestamps, and package counts outside 1–256.
 
-## Authentication and storage — pending
+## Authentication and storage — implemented, device tests pending
 
 Do not authenticate the descriptor with a plain hash stored beside it: an attacker able to replace both can recompute both.
 
-The Android patch implementation is an app-scoped Android Keystore HMAC-SHA-256 primitive. `AndroidActivationDescriptorAuthenticator.kt` explicitly creates a non-exported Keystore key, refuses to overwrite an existing alias, authenticates canonical descriptor bytes, verifies tags with `MessageDigest.isEqual`, and fails closed when the key is missing. It does not silently create a replacement key. Canonical descriptor bytes and the HMAC tag are not yet persisted in app-private no-backup storage. If the key is missing or unavailable after restore, the future persistence layer must reject the descriptor and rebuild the snapshot; it must never silently accept unauthenticated metadata.
+The Android patch currently includes `AndroidActivationDescriptorAuthenticator.kt`, an app-installation-local HMAC-SHA-256 primitive backed by `AndroidKeyStore`, and `AndroidActivationDescriptorStore.kt`, which persists canonical descriptor bytes and the 32-byte HMAC tag together in one bounded `AtomicFile` envelope. Key creation is explicit; an existing alias is not silently overwritten, and missing keys fail closed. The Store validates envelope magic and lengths, rejects trailing bytes, verifies HMAC before decoding, and serializes access across Store instances in the same process. Its caller must supply a dedicated directory under `Context.noBackupFilesDir`; cross-process access is unsupported.
 
-The patch build configuration for `android-integration` specifies `minSdk = 26`. The Authenticator source is copied into the Android module by the APK workflow. Run #338 (commit `60f8fcc`) completed successfully, including `:app:assembleDebug`, so source compilation in that build is confirmed. Actual key generation on a device, persistent descriptor/tag storage, key-loss handling tests, and Android instrumentation tests remain pending. A successful compile does not prove hardware-backed key protection.
+The Android integration patch specifies `minSdk = 26`. CI Run #346 (commit `2c7c17ed60fdf533652ec2216a9cb7b60f517b8d`) completed `:app:assembleDebug`, confirming compilation of the Authenticator and Store sources in that build. Actual key generation on a physical device, process-restart behavior, corruption handling, interruption recovery, no-backup-directory integration, and Android instrumentation tests remain unverified. A successful compile does not prove hardware-backed key protection.
 
-The HMAC would prove only that this app installation authenticated the descriptor while holding its Keystore key. It would not prove who published an NCP package. Publisher authenticity requires a separate publisher-key trust and signature policy.
+The HMAC proves only that this app installation authenticated the descriptor while holding its Keystore key. It does not prove who published an NCP package. Publisher authenticity requires a separate publisher-key trust and signature policy.
 
 ## Verification sequence before any future runtime hand-off
 
