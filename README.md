@@ -10,12 +10,12 @@ The current NCP implementation and Android picker are being developed in [Pull R
 
 ## Latest verified PR-branch build
 
-- GitHub Actions [run #306](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/48571997955), branch-head commit `2b5e1a0e4aadb3cc706aa7ee6dd7aa3643c29cc2`, completed successfully on 2026-12-10. The job passed the NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload.
-- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/48571997955/artifacts/16418416996) is a 970,376-byte workflow ZIP (artifact ID 16418416996; GitHub-reported SHA-256 `4a799230b16e4d3a87ea2ef729d4cd7875fc79b8f32074f24f17d8d3c029d97a`), expiring 2027-03-10 14:46:55 UTC. This digest is for the artifact ZIP; the APK inside has not been independently extracted and hashed here.
-- The successful run confirms the CI self-test step, Android debug compilation, and artifact upload. It does not establish physical-device behavior or in-game mod loading. The run summary does not expose a numeric test count.
-- The activation snapshot builder is present in the build and its self-test now covers exact-byte copying, a two-package dependency-first order, changed payload rejection with staging cleanup, and symbolic-link rejection. Run #306 passed the self-test step; no claim is made here about device-level verification.
+- GitHub Actions [run #351](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/51724339807), branch-head commit `4f555fe93bfa161243e1e6c88ec966a5633f6f51`, completed successfully on 2026-12-25. The job passed the NeoMod core self-test step, Android `:app:assembleDebug`, and artifact upload.
+- Artifact [neocraft-debug-apk](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/51724339807/artifacts/17824836357) is a 986,385-byte workflow ZIP (artifact ID 17824836357; GitHub-reported SHA-256 `fd49daa47bfceac7237b3126089047e1504efd6f56c02e688208fdf9bbe46cb8`), expiring 2027-03-25 04:26:21 UTC. This digest is for the artifact ZIP; the APK inside has not been independently extracted and hashed here.
+- The successful run confirms the CI self-test step, Android debug compilation, and artifact upload. It does not establish physical-device behavior or in-game mod loading.
+- The Android integration build now includes `AndroidActivationDescriptorAuthenticator` and `AndroidActivationDescriptorStore`; run #351 confirms that these sources are compiled as part of the Android build. Keystore behavior and persistent-store recovery still lack Android instrumentation/device verification.
 - Physical-device verification on Samsung SM-A225F remains pending. Minecraft build identity and signing certificate still require independent PackageManager/device confirmation before registry approval.
-- PR #1 remains an unmerged Draft. The legacy `.nmod` reader is separate from NCP and must not be treated as an NCP reader.
+- PR #1 remains a draft and has not been merged into `main`. The legacy `.nmod` reader is separate from NCP and must not be treated as an NCP reader.
 - Offline/LAN multiplayer remains planned, not implemented.
 
 No in-game mod injection, native patching, or Minecraft modification is claimed.
