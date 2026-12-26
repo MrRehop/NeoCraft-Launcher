@@ -1,5 +1,6 @@
 package org.neocraft.neomod.android
 
+import android.content.Context
 import android.util.AtomicFile
 import org.neocraft.neomod.core.NcpActivationSnapshotDescriptor
 import org.neocraft.neomod.core.NcpActivationSnapshotDescriptorCodec
@@ -12,11 +13,13 @@ import java.io.IOException
 
 /**
  * Atomic, app-private persistence for an authenticated activation descriptor.
- * Pass a dedicated directory located under Context.noBackupFilesDir.
- * Descriptor bytes and HMAC are stored in one bounded envelope.
  *
- * A process-wide lock serializes all instances in this process. This class does
- * not provide cross-process file locking; callers must keep access in one process.
+ * Prefer [fromContext] so the store is rooted beneath Context.noBackupFilesDir.
+ * The File constructor remains available for controlled tests and callers that
+ * already enforce the no-backup directory boundary.
+ *
+ * Descriptor bytes and HMAC are stored in one bounded envelope. A process-wide
+ * lock serializes all instances in this process; cross-process access is unsupported.
  */
 class AndroidActivationDescriptorStore(
     noBackupDirectory: File,
@@ -61,7 +64,7 @@ class AndroidActivationDescriptorStore(
      */
     fun load(): NcpActivationSnapshotDescriptor? = withProcessLock {
         val input = try {
-            file.openRead() // AtomicFile restores a valid backup after an interrupted write.
+            file.openRead()
         } catch (_: FileNotFoundException) {
             return@withProcessLock null
         }
@@ -97,5 +100,20 @@ class AndroidActivationDescriptorStore(
         private const val MAGIC = 0x4E434431 // NCD1
         private const val MAX_DESCRIPTOR_BYTES = 64 * 1024
         private const val HMAC_BYTES = 32
+
+        /**
+         * Creates the store under the app's OS-managed no-backup directory.
+         * Uses applicationContext so the store does not retain an Activity.
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun fromContext(
+            context: Context,
+            authenticator: AndroidActivationDescriptorAuthenticator =
+                AndroidActivationDescriptorAuthenticator(),
+        ): AndroidActivationDescriptorStore {
+            val directory = File(context.applicationContext.noBackupFilesDir, "neomod/activation")
+            return AndroidActivationDescriptorStore(directory, authenticator)
+        }
     }
 }
