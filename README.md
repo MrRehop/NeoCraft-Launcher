@@ -10,18 +10,17 @@ The repository-level GitHub Actions workflow at [`.github/workflows/android-apk.
 
 ## Current verified status
 
-- Latest successful Android debug build recorded here: [workflow run #55](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/43724522041), completed on 2026-11-15 at 14:29 UTC.
-- Run #55 uploaded `neocraft-debug-apk`: an 886,438-byte ZIP containing an 893,464-byte `app-debug.apk`. The artifact expires on 2027-02-13 at 14:28 UTC.
-- Verified SHA-256: artifact ZIP `2b789057ef41b15f4e51e803350c2d4545a3d41a00ee6d1e746e82488c7da838`; APK `28fc0987bca1e83306990f3bb4226ba9907e3aaeba50f18847db493ce21098b4`.
-- The APK manifest identifies the launcher as `org.neocraft.launcher`, version `0.1.0` (versionCode `1`), minSdk `26`, targetSdk `35`.
-- The latest build moves APK/DEX inspection off the UI thread, applies explicit DEX inspection limits, includes the NCP v1 manifest decoder, and runs the core and NCP self-tests before building.
-- The shared JSON parser rejects manifest text over 256 KiB and nesting deeper than 64 containers.
-- An earlier physical-device test on 2026-11-15 reported successful Minecraft discovery and launch-intent handoff. Run #55 itself has not yet been retested on the device.
+- Latest successful Android debug build verified in this review: [workflow run #77](https://github.com/MrRehop/NeoCraft-Launcher/actions/runs/43892333754), completed on 2026-11-16 at 15:05 UTC.
+- Run #77 used head commit [`994af066f53e655ac60962bf57941b11299f39ec`](https://github.com/MrRehop/NeoCraft-Launcher/commit/994af066f53e655ac60962bf57941b11299f39ec) on `main`. The job completed its 13 listed steps, including NeoMod core self-tests, `:app:assembleDebug`, and APK artifact upload.
+- Run #77 uploaded `neocraft-debug-apk`, artifact ID `14236579395`, ZIP size 886,437 bytes, SHA-256 `3bde087c98e40b58f733fd44bbb4fe314ac29fba171183106aebe84232ab24bb`. The artifact was reported unexpired when checked on 2026-12-29; its recorded expiry is 2027-02-14 at 15:03 UTC.
+- This is the ZIP artifact digest. The APK inside was not independently extracted or hashed in this review.
+- The APK manifest and on-device installation status were not re-verified in this review.
+- An earlier physical-device test on 2026-11-15 reported successful Minecraft discovery and launch-intent handoff. Run #77 itself has not been retested on a physical device.
 - The reviewed game-build allow-list is intentionally empty. Detecting or launching Minecraft does not mean NeoMod compatibility is confirmed.
-- Device evidence for the candidate Minecraft PE Patched build 1.26.13.1 (`com.mojang.minecraftpe`, versionCode `972601301`) is recorded in [the candidate build evidence report](./docs/evidence/minecraft-pe-patched-1.26.13.1.md). This is identity/structure evidence only; it is not a compatibility approval.
-- NCP v1 manifest decoding is implemented and self-tested; ZIP package inspection and payload inventory/hash verification remain pending. No in-game mod injection or resource loading is claimed.
+- Device evidence for the candidate Minecraft PE Patched build 1.26.13.1 (`com.mojang.minecraftpe`, candidate versionCode `972601301`) is recorded in [the candidate build evidence report](./docs/evidence/minecraft-pe-patched-1.26.13.1.md). This is identity/structure evidence only; it is not a compatibility approval. The separate UI number `792601301` is not confirmed as Android versionCode.
+- NCP v1 manifest decoding is implemented and self-tested. ZIP package inspection and payload inventory/hash verification remain pending. No in-game mod injection or resource loading is claimed.
 - Offline/LAN multiplayer remains planned, not implemented.
 
 ## Device test
 
-See [`docs/DEVICE_TESTING.md`](./docs/DEVICE_TESTING.md) for downloading the latest debug artifact, installing it on Android, and sending the diagnostic report back for review.
+See [`docs/DEVICE_TESTING.md`](./docs/DEVICE_TESTING.md) for downloading a debug artifact, installing it on Android, and sending the diagnostic report back for review.
